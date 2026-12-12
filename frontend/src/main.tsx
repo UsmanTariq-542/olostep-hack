@@ -92,7 +92,7 @@ function Auth({ mode }: { mode: 'login' | 'signup' }) {
     }
   }
 
-  if (token) return <Navigate to="/setup" replace />
+  if (token) return <Navigate to="/" replace />
   return <div className="auth-layout">
     <aside className="auth-intro">
       <p className="auth-product">RivalBite</p>
@@ -113,6 +113,34 @@ function Auth({ mode }: { mode: 'login' | 'signup' }) {
     </form>
     {mockMode && <p className="preview-note">Preview login <strong>preview@example.com</strong> · <strong>preview123</strong></p>}
   </Panel></div>
+}
+
+/** Where a signed-in Owner lands: back to their latest Brief or Run, or into setup if they never finished it. */
+function Home() {
+  const [target, setTarget] = useState<string>()
+  useEffect(() => {
+    let active = true
+    async function decide() {
+      try {
+        const businesses = (await api.businesses()).sort((a, b) => b.id - a.id)
+        if (!businesses.length) return '/setup'
+        for (const business of businesses) {
+          const runs = await api.runs(business.id).then(list => (Array.isArray(list) ? list : []), () => [] as RunOut[])
+          const newest = [...runs].sort((a, b) => b.id - a.id)
+          const running = newest.find(run => run.status === 'queued' || run.status === 'running')
+          if (running) return `/run/${running.id}`
+          const done = newest.find(run => run.status === 'completed')
+          if (done) return `/brief/${done.id}`
+        }
+        return `/competitors?business=${businesses[0].id}`
+      } catch {
+        return '/setup'
+      }
+    }
+    void decide().then(path => { if (active) setTarget(path) })
+    return () => { active = false }
+  }, [])
+  return target ? <Navigate to={target} replace /> : <Panel title="Welcome back" size="compact"><p>Loading your workspace…</p></Panel>
 }
 
 function Setup() {
@@ -468,7 +496,8 @@ createRoot(document.getElementById('root')!).render(
       <Route path="/competitors" element={<Competitors />} />
       <Route path="/run/:id" element={<RunRoute />} />
       <Route path="/brief/:id" element={<RunRoute brief />} />
-      <Route path="*" element={<Navigate to="/setup" replace />} />
+      <Route path="/" element={<Home />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Route>
   </Route></Routes></BrowserRouter>,
 )
