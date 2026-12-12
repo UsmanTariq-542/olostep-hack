@@ -34,6 +34,7 @@ from rivalbite.olostep.client import OlostepError
 
 log = logging.getLogger("rivalbite.runs")
 CONCURRENCY = 3
+RUN_TIMEOUT_SECONDS = 15 * 60
 MIN_COMPETITORS = 2
 VALID_TRANSITIONS = {
     "queued": {"running", "failed"},
@@ -80,7 +81,10 @@ def mark_stale_runs(conn: psycopg.Connection) -> int:
 async def execute_run(ctx: RunContext, run_id: int) -> None:
     conn = ctx.connect()
     try:
-        await _execute(ctx, conn, run_id)
+        await asyncio.wait_for(_execute(ctx, conn, run_id), timeout=RUN_TIMEOUT_SECONDS)
+    except TimeoutError:
+        log.error("Run %s timed out", run_id)
+        _set_status(conn, run_id, "failed", "The run took too long and was stopped. Please try again.")
     except Exception:  # noqa: BLE001  any failure must end the Run cleanly, never leave it "running"
         log.exception("Run %s failed", run_id)
         try:
@@ -186,9 +190,14 @@ async def _execute(ctx: RunContext, conn: psycopg.Connection, run_id: int) -> No
                 groq_ok = False
                 return []
 
-        rivals_matched = [await matched(s) for s in rivals]
-        rival_themes = [t for s in rivals for t in await themes_for(s)]
-        own_themes = await themes_for(own_snapshot) if own_snapshot else []
+        # Matching and themes are independent per restaurant, so run them side by side.
+        everyone = [*rivals, *([own_snapshot] if own_snapshot else [])]
+        rivals_matched, *theme_lists = await asyncio.gather(
+            asyncio.gather(*(matched(s) for s in rivals)), *(themes_for(s) for s in everyone)
+        )
+        rivals_matched = list(rivals_matched)
+        rival_themes = [t for ts in theme_lists[: len(rivals)] for t in ts]
+        own_themes = theme_lists[len(rivals)] if own_snapshot else []
         change_log = await _change_log(conn, business_id, run_id, rivals)
 
         brief = await build_brief(
@@ -227,10 +236,14 @@ async def _change_log(conn: psycopg.Connection, business_id: int, run_id: int, c
 
 
 async def _credits(olostep: Any) -> int | None:
-    try:
-        return await olostep.credits()
-    except (OlostepError, AttributeError):
-        return None
+    for attempt in range(3):
+        try:
+            return await olostep.credits()
+        except AttributeError:
+            return None
+        except OlostepError:
+            await asyncio.sleep(1.0 * (attempt + 1))
+    return None
 
 
 async def _credits_spent(olostep: Any, before: int | None) -> int | None:

@@ -1,11 +1,14 @@
 """Reference data, Businesses and Basket prices."""
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException
 
 from rivalbite.api.deps import current_owner_id, get_db, get_olostep, get_settings
 from rivalbite.collect.cache import SnapshotCache, get_or_collect
+from rivalbite.collect.discovery import canonical_restaurant_url
 from rivalbite.collect.snapshot import CollectError, menu_items_from_extract
 from rivalbite.config import Settings
 from rivalbite.data.basket import BASKET, BASKET_IDS
@@ -25,6 +28,7 @@ from rivalbite.olostep.client import OlostepClient, OlostepError
 from rivalbite.olostep.schemas import MENU_SCHEMA
 
 router = APIRouter()
+MAX_PRICE_PKR = 1_000_000
 _COLUMNS = "id, name, website, foodpanda_url, service_area_id"
 
 
@@ -52,10 +56,18 @@ def create_business(body: BusinessIn, owner_id: int = Depends(current_owner_id),
         raise HTTPException(422, "Unknown service area")
     if not body.name.strip():
         raise HTTPException(422, "Business name is required")
+    foodpanda_url = None
+    if body.foodpanda_url and body.foodpanda_url.strip():
+        foodpanda_url = canonical_restaurant_url(body.foodpanda_url)
+        if foodpanda_url is None:
+            raise HTTPException(422, "The Foodpanda link must be a restaurant page, like foodpanda.pk/restaurant/xxxx/name")
+    website = (body.website or "").strip() or None
+    if website and urlsplit(website).scheme not in {"http", "https"}:
+        raise HTTPException(422, "The website must start with http:// or https://")
     row = conn.execute(
         "INSERT INTO businesses (owner_id, name, website, foodpanda_url, service_area_id) "
         f"VALUES (%s, %s, %s, %s, %s) RETURNING {_COLUMNS}",
-        (owner_id, body.name.strip(), body.website or None, body.foodpanda_url or None, body.service_area_id),
+        (owner_id, body.name.strip(), website, foodpanda_url, body.service_area_id),
     ).fetchone()
     return Business(id=row[0], name=row[1], website=row[2], foodpanda_url=row[3], service_area_id=row[4])
 
@@ -96,8 +108,8 @@ def put_basket_prices(
     for p in body.prices:
         if p.basket_item_id not in BASKET_IDS:
             raise HTTPException(422, f"Unknown Basket Item: {p.basket_item_id}")
-    if any(p.price_pkr <= 0 for p in entered):
-        raise HTTPException(422, "Prices must be positive whole numbers")
+    if any(not 0 < p.price_pkr <= MAX_PRICE_PKR for p in entered):
+        raise HTTPException(422, f"Prices must be whole numbers between 1 and {MAX_PRICE_PKR:,}")
     with conn.transaction():
         conn.execute("DELETE FROM basket_prices WHERE business_id = %s", (business_id,))
         for p in {p.basket_item_id: p for p in entered}.values():

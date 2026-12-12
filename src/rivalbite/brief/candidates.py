@@ -9,7 +9,7 @@ from rivalbite.analyze.prices import price_gaps
 from rivalbite.models import ActionKind, BasketPrice, Evidence, Level, ReviewTheme, Snapshot
 
 MAX_ACTIONS = 5
-MIN_RIVAL_THEME_MENTIONS = 3
+MIN_RIVAL_THEME_MENTIONS = 2
 MIN_OWN_THEME_MENTIONS = 2
 
 
@@ -41,7 +41,7 @@ def build_candidates(
     out: list[Candidate] = []
     reviews_read = {s.restaurant: min(len(s.reviews), 30) for s in [*rivals, *([own_snapshot] if own_snapshot else [])]}
 
-    for gap in price_gaps(own_prices, rivals)[:2]:
+    for gap in price_gaps(own_prices, rivals)[:3]:
         n = len(gap.rivals)
         out.append(Candidate(
             ActionKind.price_gap,
@@ -50,7 +50,7 @@ def build_candidates(
              "rival_count": n,
              "rivals": [{"restaurant": r.restaurant, "item": r.item_name, "price_pkr": r.price_pkr} for r in gap.rivals]},
             [Evidence(kind="link", url=r.url, text=f"{r.restaurant}: {r.item_name}, Rs. {r.price_pkr}") for r in gap.rivals],
-            abs(gap.gap_pct) * n, Level.high if n >= 3 else Level.medium, Level.low,
+            abs(gap.gap_pct) * n, Level.high if n >= 3 else Level.medium if n == 2 else Level.low, Level.low,
             frozenset({own_name, *(r.restaurant for r in gap.rivals)}),
         ))
 
@@ -61,7 +61,7 @@ def build_candidates(
             {"deal_type": dg.label, "rival_count": n, "owner_deals_checked": dg.owner_deals_checked,
              "rivals": [{"restaurant": r.restaurant, "deal": r.text} for r in dg.rivals]},
             [Evidence(kind="link", url=r.url, text=f"{r.restaurant}: {r.text}") for r in dg.rivals[:3]],
-            10.0 * n, Level.high if n >= 3 and dg.owner_deals_checked else Level.medium, Level.medium,
+            10.0 * n, Level.high if n >= 3 and dg.owner_deals_checked else Level.medium if n >= 2 else Level.low, Level.medium,
             frozenset(r.restaurant for r in dg.rivals),
         ))
 
@@ -78,7 +78,7 @@ def build_candidates(
             Level.high if theme.count >= 8 else Level.medium if theme.count >= 4 else Level.low, Level.medium,
             frozenset({theme.restaurant}),
         ))
-        if len(used) == 2:
+        if len(used) == 3:
             break
 
     for theme in sorted(own_themes, key=lambda t: -t.count)[:1]:
