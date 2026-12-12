@@ -32,6 +32,13 @@ export interface Competitor {
   similarity_reason?: string | null
 }
 export interface CompetitorSetIn { competitors: Competitor[] }
+export interface ManualCompetitor {
+  manual_id: string
+  name: string
+  included: boolean
+  prices: BasketPrice[]
+}
+export type CompetitorEntry = Competitor | ManualCompetitor
 export interface MenuItem {
   name: string
   size?: string | null
