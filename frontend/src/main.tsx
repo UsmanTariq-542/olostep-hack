@@ -45,13 +45,14 @@ function SetupSteps({ current }: { current: number }) {
 
 function Layout() {
   const token = useSyncExternalStore(session.subscribe, session.get)
+  const { data: health } = useData(api.health)
   return <>
     <header><div className="header-inner">
       <Link className="brand" to="/">
         <span className="brand-mark" aria-hidden="true">R</span>
         <span>RivalBite</span>
       </Link>
-      {mockMode && <span className="badge header-fixture">Fixture preview</span>}
+      {(mockMode || health?.fixtures_mode) && <span className="badge header-fixture">Fixture preview</span>}
       <nav className="header-actions" aria-label="Workspace">
         {token && <button className="secondary" onClick={() => session.set(null)}>Log out</button>}
         <ThemeToggle />
@@ -119,6 +120,22 @@ function Setup() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
+  async function openExample() {
+    const foodpanda_url = 'https://foodpanda.pk/restaurant/xexe/eastern-oven-johar-town'
+    setBusy(true)
+    setError('')
+    try {
+      const businesses = await api.businesses()
+      const saved = businesses.find(item => item.foodpanda_url === foodpanda_url && item.service_area_id === 'johar-town')
+      const business = saved ?? await api.createBusiness({ name: 'Eastern Oven', foodpanda_url, service_area_id: 'johar-town' })
+      navigate(`/setup/${business.id}/basket`, { state: { extractMenu: true } })
+    } catch (error) {
+      setError((error as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
@@ -143,6 +160,10 @@ function Setup() {
 
   return <Panel title="Business setup">
     <SetupSteps current={0} />
+    {mockMode && <aside className="example-card">
+      <div><strong>Try the Eastern Oven example</strong><p>Review captured prices from a Johar Town restaurant.</p></div>
+      <button className="secondary" type="button" onClick={() => void openExample()} disabled={busy}>Use example</button>
+    </aside>}
     <form onSubmit={submit}>
       <fieldset><legend>Business details</legend>
       <label>Business name<input name="name" placeholder={mockMode ? 'Eastern Oven' : undefined} required /></label>
@@ -302,12 +323,19 @@ function RunProgress({ id }: { id: number }) {
   const terminalError = run?.status === 'failed' || run?.status === 'insufficient_data'
   const completed = run?.progress.filter(item => item.status === 'done' || item.status === 'failed').length ?? 0
   const statuses = { pending: 'Waiting', scraping: 'Collecting', done: 'Collected', failed: 'Unavailable' }
+  const runLabels = {
+    queued: 'Queued', running: 'Collecting and analysing', completed: 'Completed',
+    failed: 'Run failed', insufficient_data: 'Not enough data',
+  }
   return <Panel title="Run progress">
     <Notice error={error || (terminalError ? run.message || 'The Run could not produce an Action Brief.' : undefined)} />
     {error && <button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry status check</button>}
     {terminalError && <Link to={`/competitors?business=${run.business_id}`}>Back to Competitor Set</Link>}
     <div className="run-summary">
-    <p className="progress-caption" role="status">{run?.progress.length ? `${completed} of ${run.progress.length} checked` : error ? 'Status unavailable' : 'Waiting for collection to begin…'}</p>
+    <div className="run-caption" role="status">
+      <strong>{error ? 'Status check failed' : run ? runLabels[run.status] : 'Loading Run…'}</strong>
+      {!!run?.progress.length && <span>{completed} of {run.progress.length} checked</span>}
+    </div>
     {!!run?.progress.length && <progress aria-label="Competitors checked" value={completed} max={run.progress.length} />}
     </div>
     <ul className="rows">{run?.progress.map(item => <li key={item.name}>
@@ -355,6 +383,7 @@ function Brief({ id }: { id: number }) {
     <Notice error={error || runError} />
     {!brief && !error && <p role="status" className="state-note">Loading Action Brief…</p>}
     {mockMode && brief && <p className="brief-note">Sample Actions using captured Foodpanda data.</p>}
+    {run?.credits_used != null && <p className="brief-note">Olostep credits used · {run.credits_used.toLocaleString('en-PK')}</p>}
     {brief && !brief.prose_available && <p className="brief-note" role="status">This Brief shows the available facts and evidence.</p>}
     {brief?.change_log && <ChangeLog key={brief.change_log.previous_run_id} log={brief.change_log} />}
     {brief && <ol className="actions">{brief.actions.map(action => <li key={action.rank} value={action.rank}>
