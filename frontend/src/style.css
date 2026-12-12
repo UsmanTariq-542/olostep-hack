@@ -159,7 +159,6 @@ button:disabled { opacity: .65; cursor: default; }
 }
 .basket-table thead { font-size: .875rem; }
 .basket-table .badge { margin-top: .375rem; }
-.badge.badge--missing { background: var(--warning-tint); color: var(--warning); }
 .secondary { background: var(--surface); border-color: var(--border); color: inherit; }
 .secondary:hover:not(:disabled) { background: var(--green-tint); }
 .badge {

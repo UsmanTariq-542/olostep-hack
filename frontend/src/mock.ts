@@ -20,14 +20,39 @@ const basket: BasketItem[] = [
   { id: 'pizza_small', label: 'Small classic pizza' },
   { id: 'pizza_medium', label: 'Medium classic pizza' },
   { id: 'pizza_large', label: 'Large classic pizza' },
+  { id: 'pizza_slice', label: 'Classic pizza slice' },
   { id: 'zinger_burger', label: 'Zinger Burger' },
+  { id: 'beef_burger', label: 'Single beef burger' },
+  { id: 'grilled_chicken_burger', label: 'Grilled chicken burger' },
+  { id: 'veggie_burger', label: 'Veggie burger' },
+  { id: 'creamy_pasta', label: 'Creamy pasta (single serving)' },
+  { id: 'red_sauce_pasta', label: 'Red-sauce pasta (single serving)' },
+  { id: 'lasagna', label: 'Lasagna (single serving)' },
+  { id: 'chicken_wrap', label: 'Chicken wrap' },
+  { id: 'shawarma', label: 'Chicken shawarma' },
+  { id: 'paratha_roll', label: 'Chicken paratha roll' },
+  { id: 'chicken_sandwich', label: 'Chicken sandwich' },
+  { id: 'fried_chicken', label: 'Fried chicken (2 pcs)' },
+  { id: 'tenders', label: 'Chicken tenders (3 pcs)' },
+  { id: 'nuggets', label: 'Chicken nuggets (6 pcs)' },
   { id: 'fries', label: 'Regular fries' },
+  { id: 'loaded_fries', label: 'Loaded fries (regular)' },
   { id: 'wings', label: 'Wings (6 pcs)' },
+  { id: 'garlic_bread', label: 'Garlic bread (4 pcs)' },
+  { id: 'onion_rings', label: 'Onion rings (6 pcs)' },
+  { id: 'soft_drink', label: 'Single-serve soft drink (330–350 ml)' },
   { id: 'drink_1_5l', label: '1.5 L drink' },
+  { id: 'water', label: 'Bottled water (500 ml)' },
+  { id: 'milkshake', label: 'Regular milkshake' },
+  { id: 'brownie', label: 'Chocolate brownie' },
+  { id: 'ice_cream', label: 'Vanilla ice cream (1 scoop)' },
+  { id: 'burger_deal', label: 'Burger Deal (burger, fries and drink)' },
+  { id: 'small_pizza_deal', label: 'Small pizza and drink Deal' },
   { id: 'family_deal', label: 'Family Deal' },
 ]
 const fixtureMatches: Record<string, string> = {
   zinger_burger: 'Zinger Burger', fries: 'French Fries', wings: 'Wings',
+  creamy_pasta: 'Creamy Pasta', soft_drink: 'Pepsi - 350 ml', water: 'Aquafina Water - 500 ml',
 }
 const menuCaptures = [delish, caprinos, papaJohns]
 const competitors: Competitor[] = menuCaptures.map((capture, index) => {
@@ -121,10 +146,11 @@ export async function mockFetch(path: string, options: { method: string; headers
   if (business && path === `/businesses/${business.id}/basket-prices`) {
     if (options.method === 'GET') return Response.json(confirmed)
     const prices: BasketPrice[] = JSON.parse(options.body ?? '{}').prices
-    const missing = basket.filter(item => !prices?.some(price =>
-      price.basket_item_id === item.id && Number.isSafeInteger(price.price_pkr) && (price.price_pkr ?? 0) > 0,
-    ))
-    if (missing.length) return Response.json({ detail: `Missing prices: ${missing.map(item => item.label).join(', ')}` }, { status: 422 })
+    const valid = Array.isArray(prices) && prices.every(price =>
+      basket.some(item => item.id === price.basket_item_id) &&
+      Number.isSafeInteger(price.price_pkr) && (price.price_pkr ?? 0) > 0,
+    )
+    if (!valid) return Response.json({ detail: 'Enter valid whole PKR prices for Basket Items.' }, { status: 422 })
     return Response.json(save(priceKey, prices))
   }
   if (business && path === `/businesses/${business.id}/competitors/discover`) {
@@ -136,8 +162,6 @@ export async function mockFetch(path: string, options: { method: string; headers
     if (options.method === 'GET') {
       return Response.json(runIds.map(id => runStatus(read<RunOut>(`run.${owner}.${id}`)!)))
     }
-    const missing = basket.filter(item => !confirmed.some(price => price.basket_item_id === item.id && (price.price_pkr ?? 0) > 0))
-    if (missing.length) return Response.json({ detail: `Missing confirmed prices: ${missing.map(item => item.label).join(', ')}` }, { status: 409 })
     const id = Math.max(Date.now(), (read<number>('last-run-id') ?? 0) + 1)
     save('last-run-id', id)
     const run: RunOut = {

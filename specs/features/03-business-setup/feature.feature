@@ -26,7 +26,9 @@ Feature: Business setup
     When I submit the Basket prices form with the missing values
     Then those prices are stored with source "manual"
 
-  Scenario: A run needs confirmed prices
-    Given at least one Basket price is missing
+  Scenario: A Run can use a partial or empty Basket
+    Given I save the Basket with some or all prices blank
+    And I have a valid Competitor Set
     When I start a Run
-    Then the API answers 409 and says which prices are missing
+    Then the Run is queued
+    And only the Basket Items with confirmed prices are eligible for price comparisons
