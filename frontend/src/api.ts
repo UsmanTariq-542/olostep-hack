@@ -47,16 +47,21 @@ async function request<T>(path: string, method = 'GET', data?: unknown): Promise
 }
 
 export const api = {
+  health: () => request<{ status: string; fixtures_mode: boolean }>('/health'),
   authenticate: (mode: 'login' | 'signup', data: Credentials) =>
     request<TokenResponse>(`/auth/${mode}`, 'POST', data),
   areas: () => request<ServiceArea[]>('/service-areas'),
   basket: () => request<BasketItem[]>('/basket'),
   business: (id: number) => request<Business>(`/businesses/${id}`),
+  businesses: () => request<Business[]>('/businesses'),
   createBusiness: (data: BusinessIn) => request<Business>('/businesses', 'POST', data),
   basketPrices: (id: number) => request<BasketPrice[]>(`/businesses/${id}/basket-prices`),
   extractBasket: (id: number) => request<BasketPrice[]>(`/businesses/${id}/own-menu/extract`, 'POST'),
   saveBasket: (id: number, data: BasketPricesIn) => request<BasketPrice[]>(`/businesses/${id}/basket-prices`, 'PUT', data),
   discover: (id: number) => request<Competitor[]>(`/businesses/${id}/competitors/discover`, 'POST'),
+  competitors: (id: number) => request<Competitor[]>(`/businesses/${id}/competitors`),
+  saveCompetitors: (id: number, competitors: Competitor[]) =>
+    request<Competitor[]>(`/businesses/${id}/competitors`, 'PUT', { competitors }),
   startRun: (id: number) => request<RunOut>(`/businesses/${id}/runs`, 'POST'),
   run: (id: number) => request<RunOut>(`/runs/${id}`),
   brief: (id: number) => request<ActionBrief>(`/runs/${id}/brief`),
