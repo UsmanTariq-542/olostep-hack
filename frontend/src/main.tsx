@@ -4,9 +4,9 @@ import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useN
 import { api, mockMode, session } from './api'
 import { BasketConfirm } from './BasketConfirm'
 import { ChangeLog } from './ChangeLog'
+import { ThemeToggle } from './ThemeToggle'
 import { restaurantLabel, restaurantUrl } from './foodpanda'
 import type { ActionBrief, Competitor, RunOut, ServiceArea } from './types'
-import './style.css'
 
 function useData<T>(load: () => Promise<T>) {
   const [state, setState] = useState<{ data?: T; error?: string }>({})
@@ -51,10 +51,11 @@ function Layout() {
         <span className="brand-mark" aria-hidden="true">R</span>
         <span>RivalBite</span>
       </Link>
-      <div className="header-actions">
-        {mockMode && <span className="badge">Fixture preview</span>}
+      {mockMode && <span className="badge header-fixture">Fixture preview</span>}
+      <nav className="header-actions" aria-label="Workspace">
         {token && <button className="secondary" onClick={() => session.set(null)}>Log out</button>}
-      </div>
+        <ThemeToggle />
+      </nav>
     </div></header>
     <main><Outlet /></main>
   </>
@@ -230,12 +231,12 @@ function CompetitorSet({ id }: { id: number }) {
     <SetupSteps current={2} />
     <p className="intro">Choose two to five nearby restaurants to compare with your Business.</p>
     <Notice error={error} />
-    {working && <p role="status">{{
+    {working && <p role="status" className="state-note">{{
       load: 'Loading Competitor Set…', discover: 'Finding Competitors…',
       save: 'Saving Competitor Set…', start: 'Starting Run…',
     }[busy]}</p>}
-    {saved && !working && <p role="status">Competitor Set saved.</p>}
-    {searched && !competitors.length && !working && <p>No Competitors were found. You can add a Foodpanda restaurant below.</p>}
+    {saved && !working && <p role="status" className="state-note">Competitor Set saved.</p>}
+    {searched && !competitors.length && !working && <p className="state-note">No Competitors were found. You can add a Foodpanda restaurant below.</p>}
     {!!competitors.length && <>
       <p className="section-label">{included.length} of 5 included</p>
       <ul className="rows competitor-rows">{competitors.map(competitor => <li key={competitor.foodpanda_url}>
@@ -352,7 +353,7 @@ function Brief({ id }: { id: number }) {
 
   return <Panel title="Action Brief" size="wide">
     <Notice error={error || runError} />
-    {!brief && !error && <p role="status">Loading Action Brief…</p>}
+    {!brief && !error && <p role="status" className="state-note">Loading Action Brief…</p>}
     {mockMode && brief && <p className="brief-note">Sample Actions using captured Foodpanda data.</p>}
     {brief && !brief.prose_available && <p className="brief-note" role="status">This Brief shows the available facts and evidence.</p>}
     {brief?.change_log && <ChangeLog key={brief.change_log.previous_run_id} log={brief.change_log} />}
