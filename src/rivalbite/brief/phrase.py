@@ -13,7 +13,11 @@ from rivalbite.models import ActionKind
 SYSTEM = (
     "You write one recommendation for the owner of a fast-food restaurant in Lahore, from facts about nearby rivals. "
     "Use ONLY the facts given. Never add numbers, restaurant names, prices or claims that are not in the facts. "
-    "Do not promise sales or revenue. Reply with a JSON object: "
+    "Do not promise sales or revenue. Do not call a rival weak or strong unless a fact says so. "
+    "The direction must match the facts: if the owner's price is 'above' the rivals, suggest reviewing or testing a lower price "
+    "or a value deal; if 'below', suggest holding the price or testing a small rise, and say the rivals are higher. "
+    "For a rival weakness, suggest how the owner can show they do not have that problem, without exaggerating. "
+    "For a rival deal, suggest testing a similar deal. Reply with a JSON object: "
     "{\"title\": \"<imperative, at most 8 words>\", \"why\": \"<one or two plain sentences using the facts>\"}."
 )
 MAX_ATTEMPTS = 2

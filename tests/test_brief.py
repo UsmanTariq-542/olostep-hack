@@ -27,7 +27,8 @@ def test_price_gap_uses_median_and_needs_two_rivals():
     rivals = [snap("A", [("fries", 300, False)]), snap("B", [("fries", 400, False)]), snap("C", [("fries", 350, False)])]
     [gap] = price_gaps([own()], rivals)
     assert gap.rival_median == 350 and round(gap.gap_pct) == 43 and len(gap.rivals) == 3
-    assert price_gaps([own()], rivals[:1]) == []
+    assert price_gaps([own()], rivals[:1], min_rivals=2) == []
+    assert len(price_gaps([own()], rivals[:1])) == 1  # one rival is enough, but with low confidence
 
 
 def test_small_gaps_blank_prices_and_mixed_minimum_are_ignored():
@@ -41,6 +42,7 @@ def test_small_gaps_blank_prices_and_mixed_minimum_are_ignored():
 def test_deal_types_and_gaps():
     assert deal_type(Deal(text="Buy 1 Get 1 Free")) == "bogo"
     assert deal_type(Deal(text="20% off")) == "percent_off"
+    assert deal_type(Deal(text="Rs. 150 off: Valid for selected items")) == "amount_off"
     assert deal_type(Deal(text="Family Deal", price_pkr=900, was_price_pkr=1200)) == "price_drop"
     assert deal_type(Deal(text="Zinger Combo")) is None
     rivals = [snap("A", deals=["Buy 1 Get 1"]), snap("B", deals=["buy one get one free"])]
@@ -48,6 +50,7 @@ def test_deal_types_and_gaps():
     assert gap.type == "bogo" and len(gap.rivals) == 2
     assert deal_gaps(snap("Me", deals=["B1G1 today"]), rivals) == []   # Owner already has one
     assert deal_gaps(None, rivals)[0].owner_deals_checked is False
+    assert len(deal_gaps(snap("Me"), rivals[:1])) == 1  # one rival is enough, at low confidence
 
 
 def test_validator_blocks_new_numbers_urls_and_other_restaurants():
@@ -85,12 +88,13 @@ def test_candidates_have_evidence_and_computed_numbers():
     assert c.evidence and all(e.url for e in c.evidence)
 
 
-def test_weak_theme_needs_enough_mentions_and_quotes_become_evidence():
+def test_rival_themes_become_actions_with_quotes_as_evidence():
     q = [ReviewQuote(text="cold", source_url="https://x/r")] * 3
     strong = ReviewTheme(restaurant="Alpha Grill", theme="cold food", count=4, quotes=q)
     weak = ReviewTheme(restaurant="Beta Bites", theme="slow", count=2, quotes=q[:2])
     out = build_candidates("Me", [], None, [], [snap("Alpha Grill"), snap("Beta Bites")], [strong, weak])
-    assert [c.kind.value for c in out] == ["rival_weakness"] and out[0].evidence[0].kind == "quote"
+    assert [c.kind.value for c in out] == ["rival_weakness"] * 2 and out[0].facts["restaurant"] == "Alpha Grill"
+    assert out[0].evidence[0].kind == "quote" and out[0].confidence.value == "medium" and out[1].confidence.value == "low"
 
 
 async def test_good_llm_phrasing_is_used():

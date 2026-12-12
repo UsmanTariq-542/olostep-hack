@@ -33,7 +33,7 @@ def price_gaps(
     own_prices: Sequence[BasketPrice],
     rivals: Sequence[Snapshot],
     *,
-    min_rivals: int = 2,
+    min_rivals: int = 1,
     threshold_pct: float = 8.0,
 ) -> list[PriceGap]:
     """Gaps for Basket Items the Owner priced and at least `min_rivals` rivals sell at a comparable price.
