@@ -1,7 +1,7 @@
 """Parse Foodpanda prices and preserve the original Deal text."""
 
 import re
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 from rivalbite.models import Deal
 

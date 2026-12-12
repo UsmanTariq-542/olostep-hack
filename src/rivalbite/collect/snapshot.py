@@ -150,3 +150,8 @@ def _parse_rating(raw) -> float | None:
 def _name_from_url(url: str) -> str:
     slug = url.rstrip("/").rsplit("/", 1)[-1]
     return slug.replace("-", " ").title()
+
+
+def menu_items_from_extract(raw) -> list[MenuItem]:
+    """Public helper: llm_extract `menu_items` list -> MenuItems with parsed prices."""
+    return _menu_items(raw)

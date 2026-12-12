@@ -1,0 +1,45 @@
+"""Settings read from the environment (.env). Never commit real values."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+
+
+def _flag(name: str) -> bool:
+    return os.environ.get(name, "0").strip().lower() in {"1", "true", "yes"}
+
+
+@dataclass(frozen=True)
+class Settings:
+    database_url: str = ""
+    jwt_secret: str = "change-me"
+    olostep_api_key: str = ""
+    groq_api_key: str = ""
+    groq_model: str = ""
+    fixtures_mode: bool = False
+    auth_disabled_demo: bool = False
+    snapshot_max_age_hours: float = 6.0
+    default_competitors: int = 4
+    max_competitors: int = 5
+    token_hours: int = 24
+
+    @classmethod
+    def from_env(cls) -> Settings:
+        e = os.environ.get
+        return cls(
+            database_url=e("DATABASE_URL", ""),
+            jwt_secret=e("JWT_SECRET", "change-me"),
+            olostep_api_key=e("OLOSTEP_API_KEY", ""),
+            groq_api_key=e("GROQ_API_KEY", ""),
+            groq_model=e("GROQ_MODEL", ""),
+            fixtures_mode=_flag("FIXTURES_MODE"),
+            auth_disabled_demo=_flag("AUTH_DISABLED_DEMO"),
+            snapshot_max_age_hours=float(e("SNAPSHOT_MAX_AGE_HOURS", "6")),
+            default_competitors=int(e("DEFAULT_COMPETITORS", "4")),
+            max_competitors=int(e("MAX_COMPETITORS", "5")),
+        )
