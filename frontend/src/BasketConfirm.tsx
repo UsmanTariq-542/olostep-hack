@@ -4,6 +4,27 @@ import { api } from './api'
 import type { BasketItem, BasketPrice } from './types'
 
 const sourceLabels = { foodpanda: 'Foodpanda', website: 'Website', manual: 'Manual' }
+const categories = [
+  ['Pizza', /pizza/i],
+  ['Burgers', /burger/i],
+  ['Pasta', /pasta|lasagna/i],
+  ['Wraps & sandwiches', /wrap|shawarma|roll|sandwich/i],
+  ['Fried chicken', /fried chicken|tender|nugget|wing/i],
+  ['Sides', /fries|garlic bread|onion rings/i],
+  ['Drinks', /drink|water|milkshake/i],
+  ['Desserts', /brownie|ice cream/i],
+  ['Deals', /deal/i],
+] as const
+
+function groupItems(items: BasketItem[]) {
+  const groups = new Map<string, BasketItem[]>(categories.map(([category]) => [category, []]))
+  groups.set('Other items', [])
+  for (const item of items) {
+    const category = /deal/i.test(item.label) ? 'Deals' : categories.find(([, pattern]) => pattern.test(item.label))?.[0]
+    groups.get(category ?? 'Other items')?.push(item)
+  }
+  return Array.from(groups).filter(([, entries]) => entries.length)
+}
 
 export function BasketConfirm({ businessId, extractMenu }: { businessId: number; extractMenu: boolean }) {
   const navigate = useNavigate()
@@ -81,12 +102,20 @@ export function BasketConfirm({ businessId, extractMenu }: { businessId: number;
     <button onClick={() => { setLoading(true); setError(''); setAttempt(attempt + 1) }}>Retry</button>
   </>
   return <>
-    <p>Enter prices in PKR for the items you sell. You can leave any item blank.</p>
+    <div className="basket-overview">
+      <p className="intro">Enter prices in PKR for the items you sell. Every price is optional.</p>
+      <span className="badge" role="status">{items.filter(item => values[item.id]).length} of {items.length} priced</span>
+    </div>
+    <nav className="basket-nav" aria-label="Basket categories">
+      {groupItems(items).map(([category], index) => <a key={category} href={`#basket-category-${index}`}>{category}</a>)}
+    </nav>
     {extractionError && <p role="status">{extractionError}</p>}
     <form onSubmit={save} noValidate>
       <table className="basket-table">
         <thead><tr><th scope="col">Basket Item</th><th scope="col">Price (PKR)</th></tr></thead>
-        <tbody>{items.map(item => {
+        {groupItems(items).map(([category, entries], index) => <tbody key={category}>
+        <tr className="category-heading"><th scope="rowgroup" colSpan={2} id={`basket-category-${index}`}>{category}</th></tr>
+        {entries.map(item => {
           const original = prices.find(price => price.basket_item_id === item.id)
           const value = values[item.id] ?? ''
           const source = value && original?.price_pkr === Number(value) ? original.source : 'manual'
@@ -106,7 +135,7 @@ export function BasketConfirm({ businessId, extractMenu }: { businessId: number;
               </span>}
             </td>
           </tr>
-        })}</tbody>
+        })}</tbody>)}
       </table>
       {error && <p role="alert" className="error">{error}</p>}
       <button disabled={saving}>{saving ? 'Saving…' : 'Save Basket prices'}</button>
