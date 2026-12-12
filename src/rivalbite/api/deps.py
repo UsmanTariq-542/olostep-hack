@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from functools import lru_cache
 
 import psycopg
@@ -14,6 +15,7 @@ from rivalbite.db.connection import connect
 from rivalbite.llm.groq import GroqClient
 from rivalbite.olostep.client import OlostepClient
 from rivalbite.olostep.fixtures_client import FixturesOlostep
+from rivalbite.runs.orchestrator import RunContext
 
 DEMO_EMAIL = "demo@rivalbite.local"
 _bearer = HTTPBearer(auto_error=False)
@@ -66,3 +68,24 @@ async def get_groq(settings: Settings = Depends(get_settings)) -> AsyncIterator[
         return
     async with GroqClient(settings.groq_api_key, settings.groq_model) as client:
         yield client
+
+
+@asynccontextmanager
+async def _no_groq():
+    yield None
+
+
+def get_run_context(settings: Settings = Depends(get_settings)) -> RunContext:
+    """What a background Run uses. Factories, not live clients: the Run outlives the request."""
+    if settings.fixtures_mode:
+        olostep = FixturesOlostep
+    elif settings.olostep_api_key:
+        def olostep():
+            return OlostepClient(settings.olostep_api_key)
+    else:
+        raise HTTPException(503, "OLOSTEP_API_KEY is not configured")
+
+    def groq():
+        return GroqClient(settings.groq_api_key, settings.groq_model) if settings.groq_api_key else _no_groq()
+
+    return RunContext(settings=settings, connect=lambda: connect(settings), olostep=olostep, groq=groq)
