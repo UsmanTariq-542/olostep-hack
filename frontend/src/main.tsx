@@ -1,10 +1,12 @@
-import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, mockMode, session } from './api'
 import { BasketConfirm } from './BasketConfirm'
+import { ChangeLog } from './ChangeLog'
+import { ThemeToggle } from './ThemeToggle'
+import { restaurantLabel, restaurantUrl } from './foodpanda'
 import type { ActionBrief, Competitor, RunOut, ServiceArea } from './types'
-import './style.css'
 
 function useData<T>(load: () => Promise<T>) {
   const [state, setState] = useState<{ data?: T; error?: string }>({})
@@ -32,18 +34,29 @@ function Notice({ error }: { error?: string }) {
   return error ? <p className="error" role="alert">{error}</p> : null
 }
 
+const steps = ['Business', 'Basket', 'Competitors']
+
+function SetupSteps({ current }: { current: number }) {
+  return <ol className="setup-steps" aria-label="Setup progress">
+    {steps.map((label, index) => <li key={label} aria-current={current === index ? 'step' : undefined}
+      data-complete={index < current || undefined}><span aria-hidden="true">{index < current ? '✓' : index + 1}</span>{label}</li>)}
+  </ol>
+}
+
 function Layout() {
   const token = useSyncExternalStore(session.subscribe, session.get)
+  const { data: health } = useData(api.health)
   return <>
     <header><div className="header-inner">
       <Link className="brand" to="/">
         <span className="brand-mark" aria-hidden="true">R</span>
         <span>RivalBite</span>
       </Link>
-      <div className="header-actions">
-        {mockMode && <span className="badge">Fixture preview</span>}
+      {(mockMode || health?.fixtures_mode) && <span className="badge header-fixture">Fixture preview</span>}
+      <nav className="header-actions" aria-label="Workspace">
         {token && <button className="secondary" onClick={() => session.set(null)}>Log out</button>}
-      </div>
+        <ThemeToggle />
+      </nav>
     </div></header>
     <main><Outlet /></main>
   </>
@@ -79,12 +92,17 @@ function Auth({ mode }: { mode: 'login' | 'signup' }) {
   }
 
   if (token) return <Navigate to="/setup" replace />
-  return <Panel title={label} size="compact">
+  return <div className="auth-layout">
+    <aside className="auth-intro">
+      <p className="auth-product">RivalBite</p>
+      <p className="auth-headline">See how your restaurant compares.</p>
+      <p>Compare prices, Deals, and reviews from nearby Lahore restaurants. Each Action links back to its evidence.</p>
+    </aside>
+    <Panel title={label} size="compact">
     <nav className="auth-toggle" aria-label="Authentication">
       <Link to="/login" aria-current={mode === 'login' ? 'page' : undefined}>Log in</Link>
       <Link to="/signup" aria-current={mode === 'signup' ? 'page' : undefined}>Sign up</Link>
     </nav>
-    {mockMode && <p>Use a sample email. Preview login is <strong>preview@example.com</strong> with password <strong>preview123</strong>.</p>}
     <form onSubmit={submit}>
       <label>Email<input name="email" type="email" autoComplete="email" required /></label>
       <label>Password<input name="password" type="password" minLength={6}
@@ -92,7 +110,8 @@ function Auth({ mode }: { mode: 'login' | 'signup' }) {
       <Notice error={error} />
       <button disabled={busy}>{busy ? 'Please wait…' : label}</button>
     </form>
-  </Panel>
+    {mockMode && <p className="preview-note">Preview login <strong>preview@example.com</strong> · <strong>preview123</strong></p>}
+  </Panel></div>
 }
 
 function Setup() {
@@ -100,6 +119,22 @@ function Setup() {
   const { data: areas, error: loadError } = useData<ServiceArea[]>(api.areas)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  async function openExample() {
+    const foodpanda_url = 'https://foodpanda.pk/restaurant/xexe/eastern-oven-johar-town'
+    setBusy(true)
+    setError('')
+    try {
+      const businesses = await api.businesses()
+      const saved = businesses.find(item => item.foodpanda_url === foodpanda_url && item.service_area_id === 'johar-town')
+      const business = saved ?? await api.createBusiness({ name: 'Eastern Oven', foodpanda_url, service_area_id: 'johar-town' })
+      navigate(`/setup/${business.id}/basket`, { state: { extractMenu: true } })
+    } catch (error) {
+      setError((error as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -124,14 +159,23 @@ function Setup() {
   }
 
   return <Panel title="Business setup">
+    <SetupSteps current={0} />
+    {mockMode && <aside className="example-card">
+      <div><strong>Try the Eastern Oven example</strong><p>Review captured prices from a Johar Town restaurant.</p></div>
+      <button className="secondary" type="button" onClick={() => void openExample()} disabled={busy}>Use example</button>
+    </aside>}
     <form onSubmit={submit}>
+      <fieldset><legend>Business details</legend>
       <label>Business name<input name="name" placeholder={mockMode ? 'Eastern Oven' : undefined} required /></label>
       <label>Website (optional)<input name="website" type="url" placeholder="https://example.com" /></label>
       <label>Foodpanda URL (optional)<input name="foodpanda" type="url" placeholder="https://foodpanda.pk/restaurant/…" /></label>
+      </fieldset>
+      <fieldset><legend>Service Area</legend>
       <label>Service Area<select name="area" required defaultValue="" disabled={!areas}>
         <option value="" disabled>{areas ? 'Choose a Service Area' : 'Loading…'}</option>
         {areas?.map(area => <option key={area.id} value={area.id}>{area.name}</option>)}
       </select></label>
+      </fieldset>
       <Notice error={loadError || error} />
       <button disabled={busy || !areas?.length}>{busy ? 'Saving…' : 'Continue to Basket'}</button>
     </form>
@@ -146,50 +190,110 @@ function Competitors() {
 
 function CompetitorSet({ id }: { id: number }) {
   const navigate = useNavigate()
-  const [competitors, setCompetitors] = useState<Competitor[]>()
+  const [competitors, setCompetitors] = useState<Competitor[]>([])
+  const [url, setUrl] = useState('')
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'load' | 'discover' | 'save' | 'start'>('load')
+  const [working, setWorking] = useState(true)
+  const [searched, setSearched] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const included = competitors.filter(item => item.included)
 
-  async function discover() {
-    setBusy(true)
+  useEffect(() => {
+    let active = true
+    api.competitors(id).then(
+      result => { if (active) setCompetitors(result) },
+      error => { if (active) setError(error.message) },
+    ).finally(() => { if (active) setWorking(false) })
+    return () => { active = false }
+  }, [id])
+
+  async function update(action: 'discover' | 'save' | 'start') {
+    setBusy(action)
+    setWorking(true)
     setError('')
+    setSaved(false)
     try {
-      setCompetitors(await api.discover(id))
+      if (action === 'discover') {
+        setCompetitors(await api.discover(id))
+        setSearched(true)
+      } else {
+        const updated = await api.saveCompetitors(id, included)
+        setCompetitors(updated)
+        setSaved(true)
+        if (action === 'start') {
+          const run = await api.startRun(id)
+          navigate(`/run/${run.id}`)
+        }
+      }
     } catch (error) {
       setError((error as Error).message)
     } finally {
-      setBusy(false)
+      setWorking(false)
     }
   }
 
-  async function start() {
-    setBusy(true)
+  function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
     setError('')
-    try {
-      const run = await api.startRun(id)
-      navigate(`/run/${run.id}`)
-    } catch (error) {
-      setError((error as Error).message)
-    } finally {
-      setBusy(false)
-    }
+    setSaved(false)
+    const canonical = restaurantUrl(url)
+    if (!canonical) { setError('Enter a Foodpanda restaurant URL.'); return }
+    const existing = competitors.find(item => restaurantUrl(item.foodpanda_url) === canonical)
+    if (existing?.included) { setError('This Competitor is already included.'); return }
+    if (included.length >= 5) { setError('Include up to five Competitors.'); return }
+    setCompetitors(existing
+      ? competitors.map(item => item === existing ? { ...item, included: true } : item)
+      : [...competitors, { name: restaurantLabel(canonical), foodpanda_url: canonical, included: true }])
+    setUrl('')
   }
-  return <Panel title="Competitor Set">
+
+  return <Panel title="Competitor Set" size="wide">
+    <SetupSteps current={2} />
+    <p className="intro">Choose two to five nearby restaurants to compare with your Business.</p>
     <Notice error={error} />
-    {competitors?.length ? <>
-      <ul className="rows">{competitors.map(competitor => <li key={competitor.foodpanda_url}>
+    {working && <p role="status" className="state-note">{{
+      load: 'Loading Competitor Set…', discover: 'Finding Competitors…',
+      save: 'Saving Competitor Set…', start: 'Starting Run…',
+    }[busy]}</p>}
+    {saved && !working && <p role="status" className="state-note">Competitor Set saved.</p>}
+    {searched && !competitors.length && !working && <p className="state-note">No Competitors were found. You can add a Foodpanda restaurant below.</p>}
+    {!!competitors.length && <>
+      <p className="section-label">{included.length} of 5 included</p>
+      <ul className="rows competitor-rows">{competitors.map(competitor => <li key={competitor.foodpanda_url}>
         <div>
           <strong>{competitor.name}</strong>
+          {competitor.rating != null && <span className="rating">{competitor.rating.toFixed(1)} / 5{competitor.review_count && ` · ${competitor.review_count} reviews`}</span>}
           {competitor.similarity_reason && <p className="row-note">{competitor.similarity_reason}</p>}
+          <Source url={competitor.foodpanda_url} />
         </div>
-        <Source url={competitor.foodpanda_url} />
+        <label className="check-choice">
+          <input type="checkbox" checked={competitor.included}
+            disabled={working || (!competitor.included && included.length >= 5)}
+            aria-label={`Include ${competitor.name}`}
+            onChange={event => {
+              const checked = event.target.checked
+              setSaved(false)
+              setCompetitors(items => items.map(item => item.foodpanda_url === competitor.foodpanda_url
+                ? { ...item, included: checked } : item))
+            }} />
+          {competitor.included ? 'Included' : 'Excluded'}
+        </label>
       </li>)}</ul>
-      <button disabled={busy} onClick={start}>{busy ? 'Starting…' : 'Start Run'}</button>
-    </> : <>
-      {competitors && <p>No Competitors were found.</p>}
-      <button disabled={busy} onClick={discover}>{busy ? 'Finding Competitors…' : 'Discover Competitors'}</button>
     </>}
-    <p><Link to={`/setup/${id}/basket`}>Back to Basket prices</Link></p>
+    {!competitors.length && <button type="button" onClick={() => void update('discover')} disabled={working}>Discover Competitors</button>}
+    <form className="add-competitor" onSubmit={add} noValidate>
+      <label>Foodpanda restaurant URL<input value={url} onChange={event => setUrl(event.target.value)} type="url"
+        placeholder="https://foodpanda.pk/restaurant/…" /></label>
+      <button className="secondary" disabled={working || !url.trim() || included.length >= 5}>Add Competitor</button>
+    </form>
+    <div className="page-actions">
+      <Link to={`/setup/${id}/basket`}>Back to Basket prices</Link>
+      <div>
+        {!!competitors.length && <button className="secondary" disabled={working} onClick={() => void update('save')}>Save set</button>}
+        <button disabled={working || included.length < 2} onClick={() => void update('start')}>Start Run</button>
+      </div>
+    </div>
   </Panel>
 }
 
@@ -217,28 +321,41 @@ function RunProgress({ id }: { id: number }) {
   }, [id, navigate, attempt])
 
   const terminalError = run?.status === 'failed' || run?.status === 'insufficient_data'
-  const completed = run?.progress.filter(item => item.status === 'done').length ?? 0
+  const completed = run?.progress.filter(item => item.status === 'done' || item.status === 'failed').length ?? 0
+  const statuses = { pending: 'Waiting', scraping: 'Collecting', done: 'Collected', failed: 'Unavailable' }
+  const runLabels = {
+    queued: 'Queued', running: 'Collecting and analysing', completed: 'Completed',
+    failed: 'Run failed', insufficient_data: 'Not enough data',
+  }
   return <Panel title="Run progress">
     <Notice error={error || (terminalError ? run.message || 'The Run could not produce an Action Brief.' : undefined)} />
     {error && <button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry status check</button>}
     {terminalError && <Link to={`/competitors?business=${run.business_id}`}>Back to Competitor Set</Link>}
-    <p className="progress-caption" role="status">{run ? `${completed} of ${run.progress.length} complete` : 'Loading Run…'}</p>
-    {!!run?.progress.length && <progress aria-label="Competitors complete" value={completed} max={run.progress.length} />}
+    <div className="run-summary">
+    <div className="run-caption" role="status">
+      <strong>{error ? 'Status check failed' : run ? runLabels[run.status] : 'Loading Run…'}</strong>
+      {!!run?.progress.length && <span>{completed} of {run.progress.length} checked</span>}
+    </div>
+    {!!run?.progress.length && <progress aria-label="Competitors checked" value={completed} max={run.progress.length} />}
+    </div>
     <ul className="rows">{run?.progress.map(item => <li key={item.name}>
       <div><strong>{item.name}</strong>{item.error && <p className="row-note">{item.error}</p>}</div>
-      <span className="badge status" data-status={item.status}>{item.status}</span>
+      <span className="badge status" data-status={item.status}>{statuses[item.status]}</span>
     </li>)}</ul>
   </Panel>
 }
 
-function Source({ url }: { url: string }) {
+function Source({ url, label = 'Open Foodpanda source' }: { url: string; label?: string }) {
   if (!/^https?:\/\//i.test(url)) return null
-  return <a href={url} target="_blank" rel="noreferrer">Open Foodpanda source <span aria-hidden="true">↗</span></a>
+  return <a href={url} target="_blank" rel="noreferrer">{label} <span aria-hidden="true">↗</span></a>
 }
 
 function Brief({ id }: { id: number }) {
+  const navigate = useNavigate()
   const [brief, setBrief] = useState<ActionBrief>()
+  const { data: run, error: runError } = useData(useCallback(() => api.run(id), [id]))
   const [error, setError] = useState('')
+  const [starting, setStarting] = useState(false)
   useEffect(() => {
     let active = true
     api.brief(id).then(
@@ -248,19 +365,45 @@ function Brief({ id }: { id: number }) {
     return () => { active = false }
   }, [id])
 
+  async function rerun() {
+    if (!run || starting) return
+    setStarting(true)
+    setError('')
+    try {
+      const next = await api.startRun(run.business_id)
+      navigate(`/run/${next.id}`)
+    } catch (error) {
+      setError((error as Error).message)
+    } finally {
+      setStarting(false)
+    }
+  }
+
   return <Panel title="Action Brief" size="wide">
-    <Notice error={error} />
-    {!brief && !error && <p role="status">Loading Action Brief…</p>}
+    <Notice error={error || runError} />
+    {!brief && !error && <p role="status" className="state-note">Loading Action Brief…</p>}
     {mockMode && brief && <p className="brief-note">Sample Actions using captured Foodpanda data.</p>}
-    {brief && <ol className="actions">{brief.actions.map(action => <li key={action.rank}>
+    {run?.credits_used != null && <p className="brief-note">Olostep credits used · {run.credits_used.toLocaleString('en-PK')}</p>}
+    {brief && !brief.prose_available && <p className="brief-note" role="status">This Brief shows the available facts and evidence.</p>}
+    {brief?.change_log && <ChangeLog key={brief.change_log.previous_run_id} log={brief.change_log} />}
+    {brief && <ol className="actions">{brief.actions.map(action => <li key={action.rank} value={action.rank}>
       <h2>{action.title}</h2><p>{action.why}</p>
       <div className="labels"><span className="badge">Confidence · {action.confidence}</span><span className="badge">Effort · {action.effort}</span></div>
-      <details><summary>Evidence</summary>{action.evidence.map((entry, index) => <div key={index}>
+      <details open={action.rank === 1}><summary>Evidence ({action.evidence.length})</summary>{action.evidence.map((entry, index) => <div className="evidence-entry" key={index}>
         {entry.text && (entry.kind === 'quote' ? <blockquote>{entry.text}</blockquote> : <p>{entry.text}</p>)}
         <Source url={entry.url} />
       </div>)}</details>
     </li>)}</ol>}
-    <Link to="/setup">Back to Business setup</Link>
+    {!!brief?.unavailable.length && <aside className="unavailable">
+      <h2>Data unavailable</h2>
+      <ul>{brief.unavailable.map(item => <li key={item.name}><strong>{item.name}</strong> · {item.reason}</li>)}</ul>
+    </aside>}
+    <div className="page-actions">
+      <Link to={run ? `/competitors?business=${run.business_id}` : '/setup'}>
+        {run ? 'Back to Competitor Set' : 'Back to Business setup'}
+      </Link>
+      {brief && <button onClick={() => void rerun()} disabled={!run || starting}>{starting ? 'Starting…' : 'Run again'}</button>}
+    </div>
   </Panel>
 }
 
@@ -274,7 +417,9 @@ function BasketRoute() {
   const id = Number(useParams().id)
   const extractMenu = useLocation().state?.extractMenu === true
   if (!Number.isSafeInteger(id) || id < 1) return <Navigate to="/setup" replace />
-  return <Panel title="Confirm Basket prices"><BasketConfirm key={id} businessId={id} extractMenu={extractMenu} /></Panel>
+  return <Panel title="Confirm Basket prices" size="wide">
+    <SetupSteps current={1} /><BasketConfirm key={id} businessId={id} extractMenu={extractMenu} />
+  </Panel>
 }
 
 createRoot(document.getElementById('root')!).render(
