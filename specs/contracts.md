@@ -26,7 +26,7 @@ Base URL (local): `http://localhost:8000`. All routes except `/auth/*` and `/hea
 | GET | `/businesses/{id}` | | `Business` |
 | POST | `/businesses/{id}/own-menu/extract` | | `BasketPrice[]` (best effort from Foodpanda page or website; unknown prices have `price_pkr: null`) |
 | GET | `/businesses/{id}/basket-prices` | | `BasketPrice[]` |
-| PUT | `/businesses/{id}/basket-prices` | `BasketPricesIn` | `BasketPrice[]` (Owner-confirmed, `source` may be `manual`) |
+| PUT | `/businesses/{id}/basket-prices` | `BasketPricesIn` | `BasketPrice[]`. Replaces the stored set. Partial or empty submissions are accepted; entered prices must be positive integers (422 otherwise). `source` may be `manual` |
 
 ## Competitors
 | Method | Path | Body | Returns |
@@ -38,7 +38,7 @@ Base URL (local): `http://localhost:8000`. All routes except `/auth/*` and `/hea
 ## Runs
 | Method | Path | Returns |
 |---|---|---|
-| POST | `/businesses/{id}/runs` | `RunOut` with `status: queued` (202). 409 if basket prices or competitors are missing |
+| POST | `/businesses/{id}/runs` | `RunOut` with `status: queued` (202). Basket prices are optional, so an empty Basket can run. 409 only if fewer than 2 included Competitors |
 | GET | `/businesses/{id}/runs` | `RunOut[]`, newest first |
 | GET | `/runs/{id}` | `RunOut` (poll every 2 s while `queued`/`running`) |
 | GET | `/runs/{id}/brief` | `ActionBrief` (404 until `completed`; for `insufficient_data` returns 409 with `detail`) |
@@ -52,8 +52,9 @@ Base URL (local): `http://localhost:8000`. All routes except `/auth/*` and `/hea
 2. `change_log` is `null` on the first Run. An empty `changes` list means "nothing changed" and must be shown as such.
 3. `unavailable` lists Competitors that failed; show them, never hide them.
 4. If `prose_available` is false, `why` still holds the computed facts as plain text.
-5. `price_pkr` is an integer in PKR. `is_minimum` means the source said "From Rs. X".
-6. Quotes in `Evidence.text` are verbatim and may be in Roman Urdu; do not translate.
+5. Price gap Actions exist only for Basket Items where the Owner entered a price; with an empty Basket the Brief contains deal and review Actions only.
+6. `price_pkr` is an integer in PKR. `is_minimum` means the source said "From Rs. X".
+7. Quotes in `Evidence.text` are verbatim and may be in Roman Urdu; do not translate.
 
 ## Mocking for the frontend
 Until the backend is ready, serve responses built from `tests/fixtures/` with the same shapes (a small mock server or MSW handlers). Fixtures mode on the backend (`FIXTURES_MODE=1`) serves the same data through the real API.
