@@ -41,13 +41,14 @@ export function BasketConfirm({ businessId, extractMenu }: { businessId: number;
     let active = true
     async function load() {
       try {
-        const [business, basket, saved] = await Promise.all([
-          extractMenu ? api.business(businessId) : Promise.resolve(null), api.basket(), api.basketPrices(businessId),
-        ])
+        const [basket, saved] = await Promise.all([api.basket(), api.basketPrices(businessId)])
         let found = saved
-        if (!saved.length && (business?.foodpanda_url || business?.website)) {
+        if (!saved.length && extractMenu) {
           try {
             found = await api.extractBasket(businessId)
+            if (active && !found.some(price => price.price_pkr !== null)) {
+              setExtractionError('No menu prices were found. You can enter any prices below.')
+            }
           } catch {
             if (active) setExtractionError('Menu prices could not be extracted. You can enter any prices below.')
           }

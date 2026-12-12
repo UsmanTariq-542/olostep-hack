@@ -12,6 +12,7 @@
 
 ## Frontend tasks
 1. List of proposed Competitors with name, rating, reason, remove toggle; field to paste a Foodpanda URL; Continue button (disabled if fewer than 2 included).
+2. Fixture preview: suggest five restaurants when available and let the Owner add or edit a Competitor without Foodpanda by entering known Basket prices. Keep manual entries in the fixture store until the live API supports them.
 
 ## Files
 `src/rivalbite/collect/discovery.py`, `src/rivalbite/api/competitors.py`, `frontend/src/pages/Competitors*`
