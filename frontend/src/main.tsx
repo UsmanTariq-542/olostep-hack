@@ -313,7 +313,7 @@ function CompetitorSet({ id }: { id: number }) {
           <strong>{competitor.name}</strong>
           {'manual_id' in competitor ? <p className="row-note">Manual Basket · {competitor.prices.length} {competitor.prices.length === 1 ? 'price' : 'prices'}</p> : <>
           {competitor.rating != null && <span className="rating">{competitor.rating.toFixed(1)} / 5{competitor.review_count && ` · ${competitor.review_count} reviews`}</span>}
-          {competitor.similarity_reason && <p className="row-note">{competitor.similarity_reason}</p>}
+          <p className="row-note">{competitor.similarity_reason || 'Added by you from Foodpanda'}</p>
           <Source url={competitor.foodpanda_url} />
           </>}
         </div>

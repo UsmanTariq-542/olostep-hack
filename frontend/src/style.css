@@ -374,6 +374,7 @@ form .error { margin: 0; }
 
 .rows li + li { border-top: 1px solid var(--border); }
 .rows a, .row-note { font-size: .875rem; }
+.competitor-rows a { display: inline-block; margin-top: .25rem; }
 .row-note { margin: .25rem 0 0; color: var(--muted); }
 .rating { display: block; margin-top: .25rem; color: var(--warning); font-size: .8125rem; font-weight: 650; }
 .section-label { margin-bottom: -.625rem; color: var(--muted); font-weight: 650; font-size: .875rem; }
