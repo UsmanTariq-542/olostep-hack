@@ -468,3 +468,5 @@ blockquote { margin: .75rem 0; padding-left: .875rem; border-left: 3px solid var
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+.basket-more { margin: 1rem 0; }

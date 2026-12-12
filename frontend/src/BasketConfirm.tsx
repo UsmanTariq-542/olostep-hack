@@ -36,6 +36,8 @@ export function BasketConfirm({ businessId, extractMenu }: { businessId: number;
   const [error, setError] = useState('')
   const [extractionError, setExtractionError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [detected, setDetected] = useState<Set<string>>(new Set())
+  const [showAll, setShowAll] = useState(true)
 
   useEffect(() => {
     let active = true
@@ -56,6 +58,9 @@ export function BasketConfirm({ businessId, extractMenu }: { businessId: number;
         if (!active) return
         setItems(basket)
         setPrices(found)
+        const priced = found.filter(price => price.price_pkr !== null).map(price => price.basket_item_id)
+        setDetected(new Set(priced))
+        setShowAll(priced.length === 0) // with detected prices, only those are shown; the rest stays behind a button
         setValues(Object.fromEntries(found.map(price => [
           price.basket_item_id, price.price_pkr === null ? '' : String(price.price_pkr),
         ])))
@@ -89,7 +94,7 @@ export function BasketConfirm({ businessId, extractMenu }: { businessId: number;
           }
         }),
       })
-      navigate(`/competitors?business=${businessId}`, { replace: true })
+      navigate(extractMenu ? `/competitors?business=${businessId}` : '/', { replace: true })
     } catch (error) {
       setError((error as Error).message)
     } finally {
@@ -102,19 +107,24 @@ export function BasketConfirm({ businessId, extractMenu }: { businessId: number;
     <p role="alert" className="error">{error || 'The Basket is unavailable.'}</p>
     <button onClick={() => { setLoading(true); setError(''); setAttempt(attempt + 1) }}>Retry</button>
   </>
+  const visible = items.filter(item => showAll || detected.has(item.id) || (values[item.id] ?? '') !== '')
+  const hiddenCount = items.length - visible.length
+  const fromMenu = prices.some(price => price.price_pkr !== null && price.source !== 'manual')
   return <>
     <div className="basket-overview">
-      <p className="intro">Enter prices in PKR for the items you sell. Every price is optional.</p>
+      <p className="intro">{showAll
+        ? 'Enter prices in PKR for the items you sell. Every price is optional. They are also read from your Foodpanda page when you run a comparison.'
+        : `${fromMenu ? 'We filled these prices from your menu.' : 'These are your saved prices.'} Check them and fix any that are wrong.`}</p>
       <span className="badge" role="status">{items.filter(item => values[item.id]).length} of {items.length} priced</span>
     </div>
     <nav className="basket-nav" aria-label="Basket categories">
-      {groupItems(items).map(([category], index) => <a key={category} href={`#basket-category-${index}`}>{category}</a>)}
+      {groupItems(visible).map(([category], index) => <a key={category} href={`#basket-category-${index}`}>{category}</a>)}
     </nav>
     {extractionError && <p role="status" className="state-note">{extractionError}</p>}
     <form onSubmit={save} noValidate>
       <table className="basket-table">
         <thead><tr><th scope="col">Basket Item</th><th scope="col">Price (PKR)</th></tr></thead>
-        {groupItems(items).map(([category, entries], index) => <tbody key={category}>
+        {groupItems(visible).map(([category, entries], index) => <tbody key={category}>
         <tr className="category-heading"><th scope="rowgroup" colSpan={2} id={`basket-category-${index}`}>{category}</th></tr>
         {entries.map(item => {
           const original = prices.find(price => price.basket_item_id === item.id)
@@ -138,9 +148,14 @@ export function BasketConfirm({ businessId, extractMenu }: { businessId: number;
           </tr>
         })}</tbody>)}
       </table>
+      {!showAll && <p className="basket-more">
+        <button type="button" className="secondary" onClick={() => setShowAll(true)}>
+          Add prices for {hiddenCount} other {hiddenCount === 1 ? 'item' : 'items'}
+        </button>
+      </p>}
       {error && <p role="alert" className="error">{error}</p>}
       <button disabled={saving}>{saving ? 'Saving…' : 'Save Basket prices'}</button>
     </form>
-    <p><Link to="/setup">Back to Business setup</Link></p>
+    <p><Link to="/">Back</Link></p>
   </>
 }

@@ -125,3 +125,11 @@ async def test_no_candidates_gives_no_brief():
     assert await build_brief(run_id=1, own_name="Me", own_prices=[], own_snapshot=None, own_themes=[],
                              rivals=[snap("A"), snap("B")], rival_themes=[], unavailable=[], change_log=None,
                              groq=None, now=NOW) is None
+
+
+def test_own_prices_come_from_the_cheapest_matched_item_per_basket_item():
+    from rivalbite.analyze.prices import prices_from_snapshot
+    s = snap("Me", [("fries", 450, False), ("fries", 400, False), ("wings", 600, True)])
+    s.menu_items.append(MenuItem(name="Unmatched", price_pkr=99))
+    got = {p.basket_item_id: (p.price_pkr, p.is_minimum, p.source.value) for p in prices_from_snapshot(s)}
+    assert got == {"fries": (400, False, "foodpanda"), "wings": (600, True, "foodpanda")}

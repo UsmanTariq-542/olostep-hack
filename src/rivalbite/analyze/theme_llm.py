@@ -13,8 +13,10 @@ MAX_CHARS = 220  # reviews are truncated in the prompt only; quotes keep the ful
 
 SYSTEM = (
     "You analyse customer reviews of a restaurant in Lahore. Reviews may be in English or Roman Urdu. "
-    "Group the NEGATIVE feedback (complaints, problems) into short English themes such as 'late delivery', "
-    "'cold food', 'small portions', 'high prices', 'rude staff', 'wrong order'. Ignore praise. "
+    "Group the NEGATIVE feedback (complaints, problems) into short English themes. Prefer these labels when they "
+    "fit: 'food quality', 'cold food', 'late delivery', 'slow service', 'rude staff', 'small portions', "
+    "'high prices', 'wrong order', 'packaging', 'cleanliness', 'seating and ambience', 'missing items', "
+    "'no offers or deals'. Use a short label of your own only when none fit. Ignore praise. "
     "Reply with a JSON object: {\"themes\": [{\"label\": \"<english theme>\", \"review_indices\": [<index>, ...]}]}. "
     "List every review index that mentions the theme. Use only indices you were given. Do not invent themes."
 )

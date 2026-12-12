@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from statistics import median
 
 from rivalbite.data.basket import BASKET
-from rivalbite.models import BasketPrice, Snapshot
+from rivalbite.models import BasketPrice, MenuItem, PriceSource, Snapshot
 
 LABELS = {b.id: b.label for b in BASKET}
 
@@ -62,3 +62,18 @@ def price_gaps(
             gaps.append(PriceGap(own.basket_item_id, LABELS.get(own.basket_item_id, own.basket_item_id),
                                  own.price_pkr, mid, gap, tuple(found)))
     return sorted(gaps, key=lambda g: -abs(g.gap_pct))
+
+
+def prices_from_snapshot(snapshot: Snapshot, source: PriceSource = PriceSource.foodpanda) -> list[BasketPrice]:
+    """The Owner's own Basket prices read from their menu: the cheapest matched item per Basket Item.
+
+    The Snapshot must already have `basket_item_id` set. Basket Items with no match are left out.
+    """
+    best: dict[str, MenuItem] = {}
+    for item in snapshot.menu_items:
+        if item.basket_item_id and item.price_pkr and (
+            item.basket_item_id not in best or item.price_pkr < best[item.basket_item_id].price_pkr
+        ):
+            best[item.basket_item_id] = item
+    return [BasketPrice(basket_item_id=k, price_pkr=v.price_pkr, source=source, is_minimum=v.is_minimum)
+            for k, v in sorted(best.items())]

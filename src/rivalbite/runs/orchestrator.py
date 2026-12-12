@@ -15,6 +15,7 @@ from typing import Any
 
 import psycopg
 
+from rivalbite.analyze.prices import prices_from_snapshot
 from rivalbite.analyze.theme_llm import generate_themes
 from rivalbite.brief.build import build_brief
 from rivalbite.collect.cache import SnapshotCache, StoredSnapshot, get_or_collect, normalize_url
@@ -196,6 +197,8 @@ async def _execute(ctx: RunContext, conn: psycopg.Connection, run_id: int) -> No
             asyncio.gather(*(matched(s) for s in rivals)), *(themes_for(s) for s in everyone)
         )
         rivals_matched = list(rivals_matched)
+        if not own_prices and own_snapshot:
+            own_prices = await _derive_own_prices(conn, business_id, await matched(own_snapshot))
         rival_themes = [t for ts in theme_lists[: len(rivals)] for t in ts]
         own_themes = theme_lists[len(rivals)] if own_snapshot else []
         change_log = await _change_log(conn, business_id, run_id, rivals)
@@ -214,6 +217,18 @@ async def _execute(ctx: RunContext, conn: psycopg.Connection, run_id: int) -> No
         return
     conn.execute("INSERT INTO action_briefs (run_id, brief) VALUES (%s, %s::jsonb)", (run_id, brief.model_dump_json()))
     _set_status(conn, run_id, "completed", None, credits_used)
+
+
+async def _derive_own_prices(conn: psycopg.Connection, business_id: int, own_matched: Snapshot) -> list[BasketPrice]:
+    """No saved prices yet: read them from the Owner's own menu and keep them, so the next Run and the editor see them."""
+    prices = prices_from_snapshot(own_matched)
+    for price in prices:
+        conn.execute(
+            "INSERT INTO basket_prices (business_id, basket_item_id, price_pkr, is_minimum, source) "
+            "VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+            (business_id, price.basket_item_id, price.price_pkr, price.is_minimum, price.source.value),
+        )
+    return prices
 
 
 async def _change_log(conn: psycopg.Connection, business_id: int, run_id: int, current: list[Snapshot]) -> ChangeLog | None:

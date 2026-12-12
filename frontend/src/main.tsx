@@ -35,7 +35,7 @@ function Notice({ error }: { error?: string }) {
   return error ? <p className="error" role="alert">{error}</p> : null
 }
 
-const steps = ['Business', 'Basket', 'Competitors']
+const steps = ['Business', 'Competitors']
 
 function SetupSteps({ current }: { current: number }) {
   return <ol className="setup-steps" aria-label="Setup progress">
@@ -157,7 +157,7 @@ function Setup() {
       const businesses = await api.businesses()
       const saved = businesses.find(item => item.foodpanda_url === foodpanda_url && item.service_area_id === 'johar-town')
       const business = saved ?? await api.createBusiness({ name: 'Eastern Oven', foodpanda_url, service_area_id: 'johar-town' })
-      navigate(`/setup/${business.id}/basket`, { state: { extractMenu: true } })
+      navigate(`/setup/${business.id}/basket`, { state: { extractMenu: true } }) // preview only: shows the captured prices first
     } catch (error) {
       setError((error as Error).message)
     } finally {
@@ -170,6 +170,10 @@ function Setup() {
     const form = new FormData(event.currentTarget)
     const name = String(form.get('name')).trim()
     if (!name) { setError('Enter a Business name.'); return }
+    if (!String(form.get('website')).trim() && !String(form.get('foodpanda')).trim()) {
+      setError('Add your Foodpanda link or your website so we can read your menu prices.')
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -179,7 +183,7 @@ function Setup() {
         foodpanda_url: String(form.get('foodpanda')).trim() || null,
         service_area_id: String(form.get('area')),
       })
-      navigate(`/setup/${business.id}/basket`, { state: { extractMenu: true } })
+      navigate(`/competitors?business=${business.id}`)
     } catch (error) {
       setError((error as Error).message)
     } finally {
@@ -196,8 +200,9 @@ function Setup() {
     <form onSubmit={submit}>
       <fieldset><legend>Business details</legend>
       <label>Business name<input name="name" placeholder={mockMode ? 'Eastern Oven' : undefined} required /></label>
-      <label>Website (optional)<input name="website" type="url" placeholder="https://example.com" /></label>
-      <label>Foodpanda URL (optional)<input name="foodpanda" type="url" placeholder="https://foodpanda.pk/restaurant/…" /></label>
+      <label>Website<input name="website" type="url" placeholder="https://example.com" /></label>
+      <label>Foodpanda URL (recommended)<input name="foodpanda" type="url" placeholder="https://foodpanda.pk/restaurant/…" /></label>
+      <p className="row-note">Add at least one. We read your own menu prices from it, so you do not type them.</p>
       </fieldset>
       <fieldset><legend>Service Area</legend>
       <label>Service Area<select name="area" required defaultValue="" disabled={!areas}>
@@ -297,7 +302,7 @@ function CompetitorSet({ id }: { id: number }) {
   }
 
   return <Panel title="Competitor Set" size="wide">
-    <SetupSteps current={2} />
+    <SetupSteps current={1} />
     <p className="intro">Choose two to five nearby restaurants to compare with your Business.</p>
     <Notice error={error} />
     {working && <p role="status" className="state-note">{{
@@ -352,7 +357,7 @@ function CompetitorSet({ id }: { id: number }) {
     {mockMode && manual !== undefined && <ManualCompetitorForm key={manual?.manual_id ?? 'new'}
       entry={manual} onSave={saveManual} onCancel={() => setManual(undefined)} />}
     <div className="page-actions">
-      <Link to={`/setup/${id}/basket`}>Back to Basket prices</Link>
+      <Link to={`/setup/${id}/basket`}>Edit my prices</Link>
       <div>
         <button className="secondary" disabled={working || manual !== undefined} onClick={() => void update('save')}>Save set</button>
         <button disabled={working || included.length < 2 || manual !== undefined} onClick={() => void update('start')}>Start Run</button>
@@ -466,6 +471,7 @@ function Brief({ id }: { id: number }) {
       <Link to={run ? `/competitors?business=${run.business_id}` : '/setup'}>
         {run ? 'Back to Competitor Set' : 'Back to Business setup'}
       </Link>
+      {run && <Link to={`/setup/${run.business_id}/basket`}>Edit my prices</Link>}
       {brief && <button onClick={() => void rerun()} disabled={!run || starting}>{starting ? 'Starting…' : 'Run again'}</button>}
     </div>
   </Panel>
@@ -481,8 +487,8 @@ function BasketRoute() {
   const id = Number(useParams().id)
   const extractMenu = useLocation().state?.extractMenu === true
   if (!Number.isSafeInteger(id) || id < 1) return <Navigate to="/setup" replace />
-  return <Panel title="Confirm Basket prices" size="wide">
-    <SetupSteps current={1} /><BasketConfirm key={id} businessId={id} extractMenu={extractMenu} />
+  return <Panel title="Your menu prices" size="wide">
+    <BasketConfirm key={id} businessId={id} extractMenu={extractMenu} />
   </Panel>
 }
 

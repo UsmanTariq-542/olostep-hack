@@ -151,3 +151,22 @@ async def test_a_hung_run_is_stopped_and_marked_failed(env, monkeypatch):  # noq
     await orchestrator.execute_run(ctx, rid)
     row = admin.execute("SELECT status, message FROM runs WHERE id = %s", (rid,)).fetchone()
     assert row[0] == "failed" and "too long" in row[1]
+
+
+def test_run_reads_the_owners_prices_from_their_own_menu_when_none_are_saved(env):  # noqa: F811
+    client, _ = setup_app(env, None)
+    _, _, admin = env
+    h = signup(client)
+    bid = make_business(client, h, foodpanda_url=EASTERN)["id"]   # no Basket step: no prices entered
+    client.put(f"/businesses/{bid}/competitors", headers=h,
+               json={"competitors": [{"name": n, "foodpanda_url": u} for n, u in [("Caprinos", CAPRINOS), ("Papa Johns", PAPA)]]})
+    assert client.get(f"/businesses/{bid}/basket-prices", headers=h).json() == []
+    run_id = client.post(f"/businesses/{bid}/runs", headers=h).json()["id"]
+    assert client.get(f"/runs/{run_id}", headers=h).json()["status"] == "completed"
+    saved = {p["basket_item_id"]: p for p in client.get(f"/businesses/{bid}/basket-prices", headers=h).json()}
+    assert saved["zinger_burger"]["price_pkr"] == 500 and saved["zinger_burger"]["source"] == "foodpanda"
+    # a second Run keeps what was saved instead of reading it again
+    admin.execute("UPDATE basket_prices SET price_pkr = 777 WHERE basket_item_id = 'zinger_burger'")
+    client.post(f"/businesses/{bid}/runs", headers=h)
+    again = {p["basket_item_id"]: p for p in client.get(f"/businesses/{bid}/basket-prices", headers=h).json()}
+    assert again["zinger_burger"]["price_pkr"] == 777
