@@ -1,0 +1,38 @@
+"""The Basket: canonical fast-food items whose prices are compared. Kept in step with the frontend mock data."""
+from rivalbite.models import BasketItem
+
+BASKET: list[BasketItem] = [
+    BasketItem(id="pizza_small", label="Small classic pizza"),
+    BasketItem(id="pizza_medium", label="Medium classic pizza"),
+    BasketItem(id="pizza_large", label="Large classic pizza"),
+    BasketItem(id="pizza_slice", label="Classic pizza slice"),
+    BasketItem(id="zinger_burger", label="Zinger Burger"),
+    BasketItem(id="beef_burger", label="Single beef burger"),
+    BasketItem(id="grilled_chicken_burger", label="Grilled chicken burger"),
+    BasketItem(id="veggie_burger", label="Veggie burger"),
+    BasketItem(id="creamy_pasta", label="Creamy pasta (single serving)"),
+    BasketItem(id="red_sauce_pasta", label="Red-sauce pasta (single serving)"),
+    BasketItem(id="lasagna", label="Lasagna (single serving)"),
+    BasketItem(id="chicken_wrap", label="Chicken wrap"),
+    BasketItem(id="shawarma", label="Chicken shawarma"),
+    BasketItem(id="paratha_roll", label="Chicken paratha roll"),
+    BasketItem(id="chicken_sandwich", label="Chicken sandwich"),
+    BasketItem(id="fried_chicken", label="Fried chicken (2 pcs)"),
+    BasketItem(id="tenders", label="Chicken tenders (3 pcs)"),
+    BasketItem(id="nuggets", label="Chicken nuggets (6 pcs)"),
+    BasketItem(id="fries", label="Regular fries"),
+    BasketItem(id="loaded_fries", label="Loaded fries (regular)"),
+    BasketItem(id="wings", label="Wings (6 pcs)"),
+    BasketItem(id="garlic_bread", label="Garlic bread (4 pcs)"),
+    BasketItem(id="onion_rings", label="Onion rings (6 pcs)"),
+    BasketItem(id="soft_drink", label="Single-serve soft drink (330–350 ml)"),
+    BasketItem(id="drink_1_5l", label="1.5 L drink"),
+    BasketItem(id="water", label="Bottled water (500 ml)"),
+    BasketItem(id="milkshake", label="Regular milkshake"),
+    BasketItem(id="brownie", label="Chocolate brownie"),
+    BasketItem(id="ice_cream", label="Vanilla ice cream (1 scoop)"),
+    BasketItem(id="burger_deal", label="Burger Deal (burger, fries and drink)"),
+    BasketItem(id="small_pizza_deal", label="Small pizza and drink Deal"),
+    BasketItem(id="family_deal", label="Family Deal"),
+]
+BASKET_IDS = {item.id for item in BASKET}

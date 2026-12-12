@@ -1,0 +1,54 @@
+"""FastAPI dependencies: settings, database connection, Olostep client, current Owner."""
+from __future__ import annotations
+
+from collections.abc import AsyncIterator, Iterator
+from functools import lru_cache
+
+import psycopg
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from rivalbite.auth.security import decode_token
+from rivalbite.config import Settings
+from rivalbite.db.connection import connect
+from rivalbite.olostep.client import OlostepClient
+
+DEMO_EMAIL = "demo@rivalbite.local"
+_bearer = HTTPBearer(auto_error=False)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings.from_env()
+
+
+def get_db(settings: Settings = Depends(get_settings)) -> Iterator[psycopg.Connection]:
+    conn = connect(settings)
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+async def get_olostep(settings: Settings = Depends(get_settings)) -> AsyncIterator[OlostepClient]:
+    if not settings.olostep_api_key:
+        raise HTTPException(503, "OLOSTEP_API_KEY is not configured")
+    async with OlostepClient(settings.olostep_api_key) as client:
+        yield client
+
+
+def current_owner_id(
+    creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    conn: psycopg.Connection = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> int:
+    if settings.auth_disabled_demo:  # cut-line fallback: everyone is the seeded demo Owner
+        return conn.execute(
+            "INSERT INTO owners (email, password_hash) VALUES (%s, 'disabled') "
+            "ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email RETURNING id",
+            (DEMO_EMAIL,),
+        ).fetchone()[0]
+    owner_id = decode_token(creds.credentials, settings.jwt_secret) if creds else None
+    if owner_id is None or conn.execute("SELECT 1 FROM owners WHERE id = %s", (owner_id,)).fetchone() is None:
+        raise HTTPException(401, "Not authenticated")
+    return owner_id

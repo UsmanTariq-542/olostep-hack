@@ -1,6 +1,6 @@
 import json
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from rivalbite.diff.engine import diff_snapshots
 from rivalbite.models import Deal, MenuItem, Snapshot
