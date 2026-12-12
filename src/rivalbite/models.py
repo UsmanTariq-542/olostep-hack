@@ -149,6 +149,7 @@ class ReviewTheme(BaseModel):
     theme: str  # English label, e.g. "late delivery"
     count: int
     quotes: list[ReviewQuote]
+    sentiment: str = "complaint"  # "complaint" or "praise"
 
 
 # ---------- runs ----------
@@ -174,6 +175,7 @@ class Evidence(BaseModel):
     kind: str  # "link" | "quote"
     text: str | None = None
     url: str
+    label: str | None = None  # whose it is, e.g. "Review of Delish (competitor)" or "Your customers' review"
 
 
 class Action(BaseModel):
@@ -204,6 +206,20 @@ class ChangeLog(BaseModel):
     changes: list[ChangeItem]  # empty list = "nothing changed"
 
 
+class CompetitorPoint(BaseModel):
+    text: str  # built by code from facts, never by the LLM
+    evidence: list[Evidence]
+
+
+class CompetitorReport(BaseModel):
+    """One competitor on its own: what it does better than the Owner, and where the Owner has an opening."""
+    name: str
+    source_url: str
+    rating: float | None = None
+    strengths: list[CompetitorPoint] = []
+    opportunities: list[CompetitorPoint] = []
+
+
 class ActionBrief(BaseModel):
     run_id: int
     generated_at: datetime
@@ -211,3 +227,4 @@ class ActionBrief(BaseModel):
     unavailable: list[UnavailableCompetitor] = []
     change_log: ChangeLog | None = None  # None on the first run
     prose_available: bool = True  # False when Groq failed: facts table only
+    competitor_reports: list[CompetitorReport] = []  # one per competitor that was collected

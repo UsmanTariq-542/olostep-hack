@@ -7,7 +7,7 @@ import { ChangeLog } from './ChangeLog'
 import { ThemeToggle } from './ThemeToggle'
 import { ManualCompetitorForm } from './ManualCompetitorForm'
 import { restaurantLabel, restaurantUrl } from './foodpanda'
-import type { ActionBrief, Business, CompetitorEntry, ManualCompetitor, RunOut, ServiceArea } from './types'
+import type { ActionBrief, Business, CompetitorPoint, CompetitorEntry, ManualCompetitor, RunOut, ServiceArea } from './types'
 
 function useData<T>(load: () => Promise<T>) {
   const [state, setState] = useState<{ data?: T; error?: string }>({})
@@ -478,6 +478,20 @@ function Source({ url, label = 'Open Foodpanda source' }: { url: string; label?:
   return <a href={url} target="_blank" rel="noreferrer">{label} <span aria-hidden="true">↗</span></a>
 }
 
+function PointList({ title, tone, points, empty }: { title: string; tone: 'threat' | 'opening'; points: CompetitorPoint[]; empty: string }) {
+  return <div className="report-list" data-tone={tone}>
+    <h4>{title}</h4>
+    {points.length ? <ul>{points.map((point, index) => <li key={index}>
+      <p>{point.text}</p>
+      <details><summary>Evidence ({point.evidence.length})</summary>{point.evidence.map((entry, i) => <div className="evidence-entry" key={i}>
+        {entry.label && <small className="evidence-label">{entry.label}</small>}
+        {entry.text && (entry.kind === 'quote' ? <blockquote>{entry.text}</blockquote> : <p>{entry.text}</p>)}
+        <Source url={entry.url} />
+      </div>)}</details>
+    </li>)}</ul> : <p className="row-note">{empty}</p>}
+  </div>
+}
+
 function Brief({ id }: { id: number }) {
   const navigate = useNavigate()
   const [brief, setBrief] = useState<ActionBrief>()
@@ -518,10 +532,26 @@ function Brief({ id }: { id: number }) {
       <h2>{action.title}</h2><p>{action.why}</p>
       <div className="labels"><span className="badge">Confidence · {action.confidence}</span><span className="badge">Effort · {action.effort}</span></div>
       <details open={action.rank === 1}><summary>Evidence ({action.evidence.length})</summary>{action.evidence.map((entry, index) => <div className="evidence-entry" key={index}>
+        {entry.label && <small className="evidence-label">{entry.label}</small>}
         {entry.text && (entry.kind === 'quote' ? <blockquote>{entry.text}</blockquote> : <p>{entry.text}</p>)}
         {entry.kind !== 'manual' && <Source url={entry.url} />}
       </div>)}</details>
     </li>)}</ol>}
+    {!!brief?.competitor_reports?.length && <section className="reports" aria-labelledby="reports-title">
+      <h2 id="reports-title">Competitor reports</h2>
+      <p className="row-note">One report per competitor: what they do better than you, and where you have an opening.</p>
+      {brief.competitor_reports.map(report => <article className="report" key={report.name}>
+        <header>
+          <h3>{report.name}</h3>
+          {report.rating != null && <span className="badge">Foodpanda rating · {report.rating}</span>}
+          <Source url={report.source_url} />
+        </header>
+        <div className="report-columns">
+          <PointList title="Doing better than you" tone="threat" points={report.strengths} empty="No clear strength found in the data we collected." />
+          <PointList title="Your opportunity" tone="opening" points={report.opportunities} empty="No clear weakness found in the data we collected." />
+        </div>
+      </article>)}
+    </section>}
     {!!brief?.unavailable.length && <aside className="unavailable">
       <h2>Data unavailable</h2>
       <ul>{brief.unavailable.map(item => <li key={item.name}><strong>{item.name}</strong> · {item.reason}</li>)}</ul>

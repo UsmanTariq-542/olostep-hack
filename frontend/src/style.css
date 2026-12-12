@@ -486,3 +486,17 @@ blockquote { margin: .75rem 0; padding-left: .875rem; border-left: 3px solid var
 .stagebar-steps li[data-state='active'] { color: inherit; font-weight: 700; }
 .badge.threat { background: rgba(245, 130, 32, .16); color: #c2570c; }
 @media (prefers-reduced-motion: reduce) { .stagebar-track[data-indeterminate] .stagebar-fill { animation: none; margin-left: 0; width: 100%; opacity: .6; } .stagebar-fill { transition: none; } }
+
+/* Evidence labels and per-competitor reports */
+.evidence-label { display: block; margin-bottom: .25rem; font-weight: 700; font-size: .8125rem; color: #c2570c; letter-spacing: .01em; }
+.reports { margin-top: 2rem; }
+.report { margin-top: 1.25rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface-muted); }
+.report header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.report header h3 { margin: 0; }
+.report-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem 1.5rem; margin-top: 1rem; }
+.report-list h4 { margin: 0 0 .5rem; }
+.report-list[data-tone='threat'] h4 { color: #d9534f; }
+.report-list[data-tone='opening'] h4 { color: #2f9e5b; }
+.report-list ul { margin: 0; padding-left: 1.1rem; }
+.report-list li { margin-bottom: .75rem; }
+.report-list li > p { margin: 0 0 .25rem; }

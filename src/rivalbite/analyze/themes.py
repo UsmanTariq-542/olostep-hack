@@ -10,6 +10,7 @@ def build_review_themes(
     source_url: str,
     reviews: Sequence[Review],
     proposals: Sequence[object],
+    sentiment: str = "complaint",
 ) -> list[ReviewTheme]:
     if len(reviews) < 5:
         return []
@@ -37,7 +38,7 @@ def build_review_themes(
             ReviewQuote(text=reviews[index].text, source_url=source_url)
             for index in sorted(indices)[:2]
         ]
-        themes.append(ReviewTheme(restaurant=restaurant, theme=label, count=len(indices), quotes=quotes))
+        themes.append(ReviewTheme(restaurant=restaurant, theme=label, count=len(indices), quotes=quotes, sentiment=sentiment))
         if len(themes) == 5:
             break
     return themes

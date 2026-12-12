@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 
 from rivalbite.brief.candidates import build_candidates
 from rivalbite.brief.phrase import phrase_candidate
+from rivalbite.brief.reports import build_reports
 from rivalbite.match.llm_match import JsonChat
 from rivalbite.models import (
     Action,
@@ -47,4 +48,5 @@ async def build_brief(
         actions.append(Action(rank=rank, kind=c.kind, title=phrasing.title, why=phrasing.why, evidence=c.evidence,
                               confidence=c.confidence, effort=c.effort))
     return ActionBrief(run_id=run_id, generated_at=now or datetime.now(UTC), actions=actions,
-                       unavailable=list(unavailable), change_log=change_log, prose_available=not groq_failed)
+                       unavailable=list(unavailable), change_log=change_log, prose_available=not groq_failed,
+                       competitor_reports=build_reports(rivals, own_name, own_prices, own_snapshot, [*rival_themes, *own_themes]))

@@ -72,7 +72,15 @@ export interface RunOut {
   credits_used?: number | null
   message?: string | null
 }
-export interface Evidence { kind: string; text?: string | null; url: string }
+export interface Evidence { kind: string; text?: string | null; url: string; label?: string | null }
+export interface CompetitorPoint { text: string; evidence: Evidence[] }
+export interface CompetitorReport {
+  name: string
+  source_url: string
+  rating?: number | null
+  strengths: CompetitorPoint[]
+  opportunities: CompetitorPoint[]
+}
 export interface Action {
   rank: number
   kind: ActionKind
@@ -98,4 +106,5 @@ export interface ActionBrief {
   unavailable: UnavailableCompetitor[]
   change_log: ChangeLog | null
   prose_available: boolean
+  competitor_reports?: CompetitorReport[]
 }
