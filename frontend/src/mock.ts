@@ -5,7 +5,7 @@ import papaJohns from '../../tests/fixtures/papa-johns.menu.json'
 import reviewsCapture from '../../tests/fixtures/delish-pizza-bar.reviews.json'
 import searchCapture from '../../tests/fixtures/search.johar-town-pizza.json'
 import { restaurantLabel, restaurantUrl } from './foodpanda'
-import type { ActionBrief, BasketItem, BasketPrice, Business, BusinessIn, Competitor, Credentials, RunOut, ServiceArea } from './types'
+import type { ActionBrief, BasketItem, BasketPrice, Business, BusinessIn, ChangeItem, Competitor, CompetitorEntry, Credentials, RunOut, ServiceArea } from './types'
 
 const demoEmail = 'preview@example.com'
 const queueTime = 500
@@ -70,6 +70,7 @@ type CapturedMenu = {
 const capturedMenus = new Map(menuCaptures.map(capture => [
   capture.request.url_to_scrape, JSON.parse(capture.response.result.json_content) as CapturedMenu,
 ] as const)) as Map<string, CapturedMenu>
+type RunInput = { competitors: CompetitorEntry[]; prices: BasketPrice[] }
 const searchURLs = [...new Set(searchCapture.response.result.links
   .map(link => restaurantUrl(link.url.replace(/\/reviews(?:\?.*)?$/, '')))
   .filter((url): url is string => url !== null))]
@@ -156,15 +157,18 @@ export async function mockFetch(path: string, options: { method: string; headers
   const confirmed = read<BasketPrice[]>(priceKey) ?? []
   if (business && path === `/businesses/${business.id}`) return Response.json(business)
   if (business && path === `/businesses/${business.id}/own-menu/extract`) {
+    const knownFoodpandaMenu = business.foodpanda_url === eastern.request.url_to_scrape ||
+      (!business.foodpanda_url && !business.website && business.service_area_id === 'johar-town' &&
+        /^eastern oven(?: - johar town)?$/i.test(business.name.trim()))
     const prices: BasketPrice[] = basket.map(({ id }) => {
-      const item = business.foodpanda_url === eastern.request.url_to_scrape
+      const item = knownFoodpandaMenu
         ? ownMenu.menu_items.find((item: { name: string }) => item.name === fixtureMatches[id])
         : undefined
       const rawPrice: string | undefined = item?.price_pkr
       return {
         basket_item_id: id,
         price_pkr: capturedPrice(rawPrice),
-        source: business.foodpanda_url ? 'foodpanda' : 'website',
+        source: knownFoodpandaMenu || business.foodpanda_url ? 'foodpanda' : 'website',
         is_minimum: /^from\b/i.test(rawPrice ?? ''),
       }
     })
@@ -186,20 +190,26 @@ export async function mockFetch(path: string, options: { method: string; headers
     const candidates = searchURLs
       .filter(url => url !== ownURL && (!/eastern oven/i.test(business.name) || url !== eastern.request.url_to_scrape))
       .sort((left, right) => Number(capturedMenus.has(right)) - Number(capturedMenus.has(left)))
-      .slice(0, 4)
+      .slice(0, 5)
     const proposals = business.service_area_id === 'johar-town' ? candidates.map(url => toCompetitor(url, true)) : []
     return Response.json(proposals)
   }
   if (business && path === `/businesses/${business.id}/competitors`) {
-    if (options.method === 'GET') return Response.json(read<Competitor[]>(competitorKey) ?? [])
-    const input: Competitor[] = JSON.parse(options.body ?? '{}').competitors
+    if (options.method === 'GET') return Response.json(read<CompetitorEntry[]>(competitorKey) ?? [])
+    const input: CompetitorEntry[] = JSON.parse(options.body ?? '{}').competitors
     if (!Array.isArray(input) || input.length > 5) return Response.json({ detail: 'Include up to five Competitors.' }, { status: 422 })
-    const urls = input.map(item => restaurantUrl(item.foodpanda_url))
+    const urls = input.flatMap(item => 'manual_id' in item ? [] : [restaurantUrl(item.foodpanda_url)])
     const invalid = urls.some(url => !url || url === ownURL) || new Set(urls).size !== urls.length
     if (invalid) return Response.json({ detail: 'Enter unique Foodpanda restaurant URLs other than your own.' }, { status: 422 })
-    return Response.json(save(competitorKey, input.map((item, index) => ({
-      ...toCompetitor(urls[index]!), similarity_reason: item.similarity_reason, included: item.included,
-    }))))
+    const manual = input.filter(item => 'manual_id' in item)
+    if (new Set(manual.map(item => item.manual_id)).size !== manual.length || manual.some(item =>
+      !item.name.trim() || !item.prices.length || item.prices.some(price =>
+        !basket.some(entry => entry.id === price.basket_item_id) || !Number.isSafeInteger(price.price_pkr) || (price.price_pkr ?? 0) <= 0,
+      ),
+    )) return Response.json({ detail: 'Enter a name and valid Basket prices for each manual Competitor.' }, { status: 422 })
+    return Response.json(save(competitorKey, input.map(item => 'manual_id' in item ? item : {
+      ...toCompetitor(restaurantUrl(item.foodpanda_url)!), similarity_reason: item.similarity_reason, included: item.included,
+    })))
   }
   if (business && path === `/businesses/${business.id}/runs`) {
     const runIdsKey = `run-ids.${owner}.${businessId}`
@@ -207,7 +217,7 @@ export async function mockFetch(path: string, options: { method: string; headers
     if (options.method === 'GET') {
       return Response.json(runIds.map(id => runStatus(read<RunOut>(`run.${owner}.${id}`)!)))
     }
-    const competitors = (read<Competitor[]>(competitorKey) ?? []).filter(item => item.included)
+    const competitors = (read<CompetitorEntry[]>(competitorKey) ?? []).filter(item => item.included)
     if (competitors.length < 2) return Response.json({ detail: 'Include at least two Competitors.' }, { status: 409 })
     const id = Math.max(Date.now(), (read<number>('last-run-id') ?? 0) + 1)
     save('last-run-id', id)
@@ -216,9 +226,9 @@ export async function mockFetch(path: string, options: { method: string; headers
       business_id: business.id,
       status: 'queued',
       started_at: new Date(id).toISOString(),
-      progress: competitors.map(({ name, foodpanda_url }) => capturedMenus.has(foodpanda_url)
-        ? { name, status: 'pending' }
-        : { name, status: 'pending', error: 'No menu capture is available in fixture mode.' }),
+      progress: competitors.map(item => 'manual_id' in item || capturedMenus.has(item.foodpanda_url)
+        ? { name: item.name, status: 'pending' }
+        : { name: item.name, status: 'pending', error: 'No menu capture is available in fixture mode.' }),
     }
     save(runIdsKey, [id, ...runIds])
     save(`run-input.${owner}.${id}`, { competitors, prices: confirmed })
@@ -229,45 +239,36 @@ export async function mockFetch(path: string, options: { method: string; headers
   if (run && match) {
     const current = runStatus(run)
     if (match[2] && current.status === 'completed') {
-      const input = read<{ competitors: Competitor[]; prices: BasketPrice[] }>(`run-input.${owner}.${run.id}`)
-      const ownFries = input?.prices.find(price => price.basket_item_id === 'fries' && !price.is_minimum)?.price_pkr
-      const matchedFries = input?.competitors.flatMap(competitor => {
-        const item = capturedMenus.get(competitor.foodpanda_url)?.menu_items.find(item => item.name === 'Plain Fries')
-        const price = capturedPrice(item?.price_pkr)
-        return item && price !== null ? [{ price, kind: 'link', url: competitor.foodpanda_url,
-          text: `${competitor.name}: ${item.name}, PKR ${price.toLocaleString('en-PK')}` }] : []
-      }) ?? []
-      const sortedPrices = matchedFries.map(item => item.price).sort((a, b) => a - b)
-      const middle = Math.floor(sortedPrices.length / 2)
-      const median = sortedPrices.length
-        ? (sortedPrices[middle] + sortedPrices[Math.floor((sortedPrices.length - 1) / 2)]) / 2 : null
-      const hasComparison = ownFries != null && median !== null
+      const input = read<RunInput>(`run-input.${owner}.${run.id}`)
+      const comparison = input && priceComparison(input)
       const deal = ownMenu.deals.find((entry: string) => entry.startsWith('Deal 3:') || entry.startsWith('Deal 3 ('))
       const sauceReviews = reviews.filter(({ text }) => /garlic mayo sauce|jo sath sauce/i.test(text))
       const hasSauceTheme = sauceReviews.length >= 2 && input?.competitors.some(competitor =>
-        competitor.foodpanda_url === delish.request.url_to_scrape,
+        'foodpanda_url' in competitor && competitor.foodpanda_url === delish.request.url_to_scrape,
       )
-      const selectedWithCapture = input?.competitors.find(competitor => capturedMenus.has(competitor.foodpanda_url))
+      const selectedWithCapture = input?.competitors.find((competitor): competitor is Competitor =>
+        'foodpanda_url' in competitor && capturedMenus.has(competitor.foodpanda_url),
+      )
       const previousRunId = (read<number[]>(`run-ids.${owner}.${run.business_id}`) ?? []).find(previousId => {
         const previous = read<RunOut>(`run.${owner}.${previousId}`)
         return previousId < run.id && previous && runStatus(previous, run.id).status === 'completed'
       })
+      const previousInput = previousRunId ? read<RunInput>(`run-input.${owner}.${previousRunId}`) : null
       const brief: ActionBrief = {
         run_id: run.id,
         generated_at: current.finished_at ?? current.started_at,
-        // Fixture Runs reuse the same captures. There are no before/after changes to report.
-        change_log: previousRunId ? { previous_run_id: previousRunId, changes: [] } : null,
+        change_log: previousRunId ? { previous_run_id: previousRunId, changes: manualPriceChanges(previousInput, input) } : null,
         prose_available: true,
         unavailable: run.progress.flatMap(item => item.error ? [{ name: item.name, reason: item.error }] : []),
         actions: [
           {
-            rank: 1, kind: hasComparison ? 'price_gap' : 'rival_deal',
-            title: hasComparison ? 'Compare your regular fries price' : 'Review the Zinger Combo format',
-            why: hasComparison
-              ? `Your confirmed price is PKR ${ownFries.toLocaleString('en-PK')}. The median of ${matchedFries.length} captured Competitor prices is PKR ${median.toLocaleString('en-PK')}.`
+            rank: 1, kind: comparison ? 'price_gap' : 'rival_deal',
+            title: comparison ? `Compare your ${comparison.label.toLowerCase()} price` : 'Review the Zinger Combo format',
+            why: comparison
+              ? `Your confirmed price is PKR ${comparison.ownPrice.toLocaleString('en-PK')}. The median of ${comparison.evidence.length} Competitor prices is PKR ${comparison.median.toLocaleString('en-PK')}.`
               : 'The Eastern Oven capture shows a Zinger Combo that includes fries and a drink.',
             confidence: 'medium', effort: 'low',
-            evidence: hasComparison ? matchedFries.map(({ kind, url, text }) => ({ kind, url, text }))
+            evidence: comparison ? comparison.evidence
               : [{ kind: 'link', url: eastern.request.url_to_scrape, text: 'Zinger Combo: 1 zinger burger, 1 fries, 1 drink' }],
           },
           {
@@ -305,7 +306,7 @@ function runStatus(run: RunOut, now = Date.now()): RunOut {
   return {
     ...run,
     status: complete ? insufficient ? 'insufficient_data' : 'completed' : elapsed < 0 ? 'queued' : 'running',
-    message: complete && insufficient ? 'At least two Competitors need captured menus to produce an Action Brief.' : null,
+    message: complete && insufficient ? 'At least two Competitors need captured menus or manual prices to produce an Action Brief.' : null,
     finished_at: complete ? new Date(run.id + queueTime + duration).toISOString() : null,
     credits_used: complete ? 0 : null,
     progress: run.progress.map(({ name, error }, index) => {
@@ -315,4 +316,47 @@ function runStatus(run: RunOut, now = Date.now()): RunOut {
       return { name, status: error ? 'failed' : 'done', error }
     }),
   }
+}
+
+function priceComparison(input: RunInput) {
+  const comparisons = input.prices.flatMap(own => {
+    const label = basket.find(item => item.id === own.basket_item_id)?.label
+    if (own.price_pkr === null || own.is_minimum || !label) return []
+    const matches = input.competitors.flatMap(competitor => {
+      if ('manual_id' in competitor) {
+        const price = competitor.prices.find(item => item.basket_item_id === own.basket_item_id)?.price_pkr
+        return price == null ? [] : [{ price, kind: 'manual', url: '',
+          text: `${competitor.name}: ${label}, PKR ${price.toLocaleString('en-PK')} (Owner-entered)` }]
+      }
+      if (own.basket_item_id !== 'fries') return []
+      const item = capturedMenus.get(competitor.foodpanda_url)?.menu_items.find(item => item.name === 'Plain Fries')
+      const price = capturedPrice(item?.price_pkr)
+      return item && price !== null ? [{ price, kind: 'link', url: competitor.foodpanda_url,
+        text: `${competitor.name}: ${item.name}, PKR ${price.toLocaleString('en-PK')}` }] : []
+    })
+    if (!matches.length) return []
+    const sorted = matches.map(item => item.price).sort((a, b) => a - b)
+    return [{
+      label, ownPrice: own.price_pkr,
+      median: (sorted[Math.floor(sorted.length / 2)] + sorted[Math.floor((sorted.length - 1) / 2)]) / 2,
+      evidence: matches.map(({ kind, url, text }) => ({ kind, url, text })),
+    }]
+  })
+  return comparisons.find(item => item.evidence.some(source => source.kind === 'manual')) ?? comparisons[0]
+}
+
+function manualPriceChanges(previous: RunInput | null, current: RunInput | null): ChangeItem[] {
+  if (!previous || !current) return []
+  const oldEntries = previous.competitors.filter(item => 'manual_id' in item)
+  return current.competitors.flatMap(item => {
+    if (!('manual_id' in item)) return []
+    const oldPrices = oldEntries.find(old => old.manual_id === item.manual_id)?.prices ?? []
+    return item.prices.flatMap(price => {
+      const before = oldPrices.find(old => old.basket_item_id === price.basket_item_id)?.price_pkr
+      if (before == null || price.price_pkr == null || before === price.price_pkr) return []
+      const label = basket.find(entry => entry.id === price.basket_item_id)?.label ?? price.basket_item_id
+      return [{ kind: 'price', restaurant: item.name, description: `${label} price updated manually.`,
+        before: String(before), after: String(price.price_pkr) }]
+    })
+  })
 }

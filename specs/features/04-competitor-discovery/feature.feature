@@ -28,3 +28,14 @@ Feature: Competitor discovery and Competitor Set
     Given my Business has only a website
     When I discover competitors
     Then I still get a proposed set
+
+  Scenario: Preview suggests five when enough captures exist
+    Given the frontend fixture preview has at least 5 matching Foodpanda listings
+    When I discover Competitors
+    Then I can review 5 suggestions and remove or exclude any of them
+
+  Scenario: Manual Competitor in the preview
+    Given a Competitor has no Foodpanda page and the fixture Competitor Set has room
+    When I enter its name and any known Basket prices
+    Then the Competitor is saved with those prices
+    And a matched price in the Action Brief is labeled as Owner-entered

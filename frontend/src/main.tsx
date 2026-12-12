@@ -5,8 +5,9 @@ import { api, mockMode, session } from './api'
 import { BasketConfirm } from './BasketConfirm'
 import { ChangeLog } from './ChangeLog'
 import { ThemeToggle } from './ThemeToggle'
+import { ManualCompetitorForm } from './ManualCompetitorForm'
 import { restaurantLabel, restaurantUrl } from './foodpanda'
-import type { ActionBrief, Competitor, RunOut, ServiceArea } from './types'
+import type { ActionBrief, CompetitorEntry, ManualCompetitor, RunOut, ServiceArea } from './types'
 
 function useData<T>(load: () => Promise<T>) {
   const [state, setState] = useState<{ data?: T; error?: string }>({})
@@ -188,9 +189,14 @@ function Competitors() {
   return Number.isSafeInteger(id) && id > 0 ? <CompetitorSet key={id} id={id} /> : <Navigate to="/setup" replace />
 }
 
+function competitorKey(item: CompetitorEntry) {
+  return 'manual_id' in item ? item.manual_id : item.foodpanda_url
+}
+
 function CompetitorSet({ id }: { id: number }) {
   const navigate = useNavigate()
-  const [competitors, setCompetitors] = useState<Competitor[]>([])
+  const [competitors, setCompetitors] = useState<CompetitorEntry[]>([])
+  const [manual, setManual] = useState<ManualCompetitor | null | undefined>()
   const [url, setUrl] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState<'load' | 'discover' | 'save' | 'start'>('load')
@@ -215,7 +221,10 @@ function CompetitorSet({ id }: { id: number }) {
     setSaved(false)
     try {
       if (action === 'discover') {
-        setCompetitors(await api.discover(id))
+        const found = await api.discover(id)
+        const available = 5 - included.length
+        const existing = new Set(competitors.map(competitorKey))
+        setCompetitors([...competitors, ...found.filter(item => !existing.has(competitorKey(item))).slice(0, available)])
         setSearched(true)
       } else {
         const updated = await api.saveCompetitors(id, included)
@@ -239,13 +248,24 @@ function CompetitorSet({ id }: { id: number }) {
     setSaved(false)
     const canonical = restaurantUrl(url)
     if (!canonical) { setError('Enter a Foodpanda restaurant URL.'); return }
-    const existing = competitors.find(item => restaurantUrl(item.foodpanda_url) === canonical)
+    const existing = competitors.find(item => 'foodpanda_url' in item && restaurantUrl(item.foodpanda_url) === canonical)
     if (existing?.included) { setError('This Competitor is already included.'); return }
     if (included.length >= 5) { setError('Include up to five Competitors.'); return }
     setCompetitors(existing
       ? competitors.map(item => item === existing ? { ...item, included: true } : item)
       : [...competitors, { name: restaurantLabel(canonical), foodpanda_url: canonical, included: true }])
     setUrl('')
+  }
+
+  function saveManual(entry: ManualCompetitor) {
+    const existing = competitors.find(item => competitorKey(item) === entry.manual_id)
+    if (!existing && included.length >= 5) return 'Include up to five Competitors.'
+    if (competitors.some(item => item !== existing && item.name.toLowerCase() === entry.name.toLowerCase())) {
+      return 'A Competitor with this name is already in the set.'
+    }
+    setCompetitors(existing ? competitors.map(item => item === existing ? entry : item) : [...competitors, entry])
+    setSaved(false)
+    setManual(undefined)
   }
 
   return <Panel title="Competitor Set" size="wide">
@@ -257,16 +277,19 @@ function CompetitorSet({ id }: { id: number }) {
       save: 'Saving Competitor Set…', start: 'Starting Run…',
     }[busy]}</p>}
     {saved && !working && <p role="status" className="state-note">Competitor Set saved.</p>}
-    {searched && !competitors.length && !working && <p className="state-note">No Competitors were found. You can add a Foodpanda restaurant below.</p>}
+    {searched && !competitors.length && !working && <p className="state-note">No Competitors were found. You can add one below.</p>}
     {!!competitors.length && <>
       <p className="section-label">{included.length} of 5 included</p>
-      <ul className="rows competitor-rows">{competitors.map(competitor => <li key={competitor.foodpanda_url}>
+      <ul className="rows competitor-rows">{competitors.map(competitor => <li key={competitorKey(competitor)}>
         <div>
           <strong>{competitor.name}</strong>
+          {'manual_id' in competitor ? <p className="row-note">Manual Basket · {competitor.prices.length} {competitor.prices.length === 1 ? 'price' : 'prices'}</p> : <>
           {competitor.rating != null && <span className="rating">{competitor.rating.toFixed(1)} / 5{competitor.review_count && ` · ${competitor.review_count} reviews`}</span>}
           {competitor.similarity_reason && <p className="row-note">{competitor.similarity_reason}</p>}
           <Source url={competitor.foodpanda_url} />
+          </>}
         </div>
+        <div className="competitor-controls">
         <label className="check-choice">
           <input type="checkbox" checked={competitor.included}
             disabled={working || (!competitor.included && included.length >= 5)}
@@ -274,24 +297,37 @@ function CompetitorSet({ id }: { id: number }) {
             onChange={event => {
               const checked = event.target.checked
               setSaved(false)
-              setCompetitors(items => items.map(item => item.foodpanda_url === competitor.foodpanda_url
+              setCompetitors(items => items.map(item => competitorKey(item) === competitorKey(competitor)
                 ? { ...item, included: checked } : item))
             }} />
           {competitor.included ? 'Included' : 'Excluded'}
         </label>
+        {'manual_id' in competitor && <button type="button" className="secondary" disabled={working}
+          onClick={() => setManual(competitor)}>Edit prices</button>}
+        <button type="button" className="secondary" disabled={working} aria-label={`Remove ${competitor.name}`}
+          onClick={() => {
+            setSaved(false)
+            setManual(undefined)
+            setCompetitors(items => items.filter(item => competitorKey(item) !== competitorKey(competitor)))
+          }}>Remove</button>
+        </div>
       </li>)}</ul>
     </>}
-    {!competitors.length && <button type="button" onClick={() => void update('discover')} disabled={working}>Discover Competitors</button>}
+    {!competitors.some(item => 'foodpanda_url' in item) && <button type="button" onClick={() => void update('discover')} disabled={working || included.length >= 5}>Discover Competitors</button>}
     <form className="add-competitor" onSubmit={add} noValidate>
       <label>Foodpanda restaurant URL<input value={url} onChange={event => setUrl(event.target.value)} type="url"
         placeholder="https://foodpanda.pk/restaurant/…" /></label>
       <button className="secondary" disabled={working || !url.trim() || included.length >= 5}>Add Competitor</button>
     </form>
+    {mockMode && manual === undefined && <button type="button" className="secondary add-manual" disabled={working || included.length >= 5}
+      onClick={() => setManual(null)}>Add without Foodpanda</button>}
+    {mockMode && manual !== undefined && <ManualCompetitorForm key={manual?.manual_id ?? 'new'}
+      entry={manual} onSave={saveManual} onCancel={() => setManual(undefined)} />}
     <div className="page-actions">
       <Link to={`/setup/${id}/basket`}>Back to Basket prices</Link>
       <div>
-        {!!competitors.length && <button className="secondary" disabled={working} onClick={() => void update('save')}>Save set</button>}
-        <button disabled={working || included.length < 2} onClick={() => void update('start')}>Start Run</button>
+        <button className="secondary" disabled={working || manual !== undefined} onClick={() => void update('save')}>Save set</button>
+        <button disabled={working || included.length < 2 || manual !== undefined} onClick={() => void update('start')}>Start Run</button>
       </div>
     </div>
   </Panel>
@@ -382,7 +418,7 @@ function Brief({ id }: { id: number }) {
   return <Panel title="Action Brief" size="wide">
     <Notice error={error || runError} />
     {!brief && !error && <p role="status" className="state-note">Loading Action Brief…</p>}
-    {mockMode && brief && <p className="brief-note">Sample Actions using captured Foodpanda data.</p>}
+    {mockMode && brief && <p className="brief-note">This preview uses saved Foodpanda captures and any prices you entered.</p>}
     {run?.credits_used != null && <p className="brief-note">Olostep credits used · {run.credits_used.toLocaleString('en-PK')}</p>}
     {brief && !brief.prose_available && <p className="brief-note" role="status">This Brief shows the available facts and evidence.</p>}
     {brief?.change_log && <ChangeLog key={brief.change_log.previous_run_id} log={brief.change_log} />}
@@ -391,7 +427,7 @@ function Brief({ id }: { id: number }) {
       <div className="labels"><span className="badge">Confidence · {action.confidence}</span><span className="badge">Effort · {action.effort}</span></div>
       <details open={action.rank === 1}><summary>Evidence ({action.evidence.length})</summary>{action.evidence.map((entry, index) => <div className="evidence-entry" key={index}>
         {entry.text && (entry.kind === 'quote' ? <blockquote>{entry.text}</blockquote> : <p>{entry.text}</p>)}
-        <Source url={entry.url} />
+        {entry.kind !== 'manual' && <Source url={entry.url} />}
       </div>)}</details>
     </li>)}</ol>}
     {!!brief?.unavailable.length && <aside className="unavailable">

@@ -1,4 +1,4 @@
-import type { ActionBrief, BasketItem, BasketPrice, BasketPricesIn, Business, BusinessIn, Competitor, Credentials, RunOut, ServiceArea, TokenResponse } from './types'
+import type { ActionBrief, BasketItem, BasketPrice, BasketPricesIn, Business, BusinessIn, Competitor, CompetitorEntry, Credentials, RunOut, ServiceArea, TokenResponse } from './types'
 
 export const mockMode = import.meta.env.VITE_MOCK === '1'
 const baseURL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
@@ -52,16 +52,19 @@ export const api = {
     request<TokenResponse>(`/auth/${mode}`, 'POST', data),
   areas: () => request<ServiceArea[]>('/service-areas'),
   basket: () => request<BasketItem[]>('/basket'),
-  business: (id: number) => request<Business>(`/businesses/${id}`),
   businesses: () => request<Business[]>('/businesses'),
   createBusiness: (data: BusinessIn) => request<Business>('/businesses', 'POST', data),
   basketPrices: (id: number) => request<BasketPrice[]>(`/businesses/${id}/basket-prices`),
   extractBasket: (id: number) => request<BasketPrice[]>(`/businesses/${id}/own-menu/extract`, 'POST'),
   saveBasket: (id: number, data: BasketPricesIn) => request<BasketPrice[]>(`/businesses/${id}/basket-prices`, 'PUT', data),
   discover: (id: number) => request<Competitor[]>(`/businesses/${id}/competitors/discover`, 'POST'),
-  competitors: (id: number) => request<Competitor[]>(`/businesses/${id}/competitors`),
-  saveCompetitors: (id: number, competitors: Competitor[]) =>
-    request<Competitor[]>(`/businesses/${id}/competitors`, 'PUT', { competitors }),
+  competitors: (id: number) => request<CompetitorEntry[]>(`/businesses/${id}/competitors`),
+  saveCompetitors: (id: number, competitors: CompetitorEntry[]) => {
+    if (!mockMode && competitors.some(item => 'manual_id' in item)) {
+      return Promise.reject(new Error('The live API does not support manual Competitors yet.'))
+    }
+    return request<CompetitorEntry[]>(`/businesses/${id}/competitors`, 'PUT', { competitors })
+  },
   startRun: (id: number) => request<RunOut>(`/businesses/${id}/runs`, 'POST'),
   run: (id: number) => request<RunOut>(`/runs/${id}`),
   brief: (id: number) => request<ActionBrief>(`/runs/${id}/brief`),
