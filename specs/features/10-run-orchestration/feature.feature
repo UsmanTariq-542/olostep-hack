@@ -2,7 +2,7 @@ Feature: Run orchestration
   A Run collects, analyses and produces a Brief in the background while the UI shows progress.
 
   Scenario: Start a Run
-    Given complete Basket prices and a Competitor Set of at least 2
+    Given a Competitor Set of at least 2
     When I start a Run
     Then I get a Run in status "queued" immediately
 
