@@ -56,6 +56,9 @@ Base URL (local): `http://localhost:8000`. All routes except `/auth/*` and `/hea
 5. Price gap Actions exist only for Basket Items where the Owner entered a price; with an empty Basket the Brief contains deal and review Actions only.
 6. `price_pkr` is an integer in PKR. `is_minimum` means the source said "From Rs. X".
 7. Quotes in `Evidence.text` are verbatim and may be in Roman Urdu; do not translate.
+8. `Evidence.label` (optional) says whose evidence it is, e.g. `Review of Delish Pizza Bar (competitor)`, `Review of your restaurant`, `Menu of Papa Johns (competitor)`. Show it next to the evidence.
+9. `ReviewTheme.sentiment` is `complaint` (default) or `praise`.
+10. `ActionBrief.competitor_reports` (optional, default `[]`) has one `CompetitorReport` per collected Competitor: `name`, `source_url`, `rating`, `strengths` (what it does better than the Owner) and `opportunities` (its weaknesses the Owner can use). Each `CompetitorPoint` has `text` and `evidence`. Built from facts only (no LLM); both lists may be empty, show "No clear strength/weakness found".
 
 ## Mocking for the frontend
 Until the backend is ready, serve responses built from `tests/fixtures/` with the same shapes (a small mock server or MSW handlers). Fixtures mode on the backend (`FIXTURES_MODE=1`) serves the same data through the real API.

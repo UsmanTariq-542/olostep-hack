@@ -1,6 +1,10 @@
 # RivalBite
 
-RivalBite helps independent Lahore fast-food Owners compare nearby restaurants' prices, Deals, and reviews. A Run turns those comparisons into an Action Brief with links and original review quotes. Re-running adds a Change Log based on the previous completed Run.
+RivalBite helps independent Lahore fast-food Owners compare nearby restaurants' prices, Deals, and reviews. An Owner adds their Foodpanda page and area; RivalBite discovers same-category Competitors with Olostep, and a Run turns their live menus, Deals and reviews into:
+
+- an **Action Brief** of up to 5 ranked Actions, each with evidence (a Foodpanda link or a verbatim review quote) labelled as your restaurant's or a Competitor's;
+- **Competitor reports**: for every Competitor, what it does better than you and what opportunity that gives you;
+- a **Change Log** on re-run, based on the previous completed Run.
 
 ## Run the demo offline
 
@@ -13,7 +17,7 @@ $env:VITE_MOCK = '1'
 npm run dev
 ```
 
-After the first dependency install, the fixture preview works without internet access, API keys, PostgreSQL, or a Python server. Open [localhost:5173](http://localhost:5173), log in with `preview@example.com` / `preview123`, and choose **Use example**. Review the Eastern Oven Basket, discover Competitors, and select **Start Run**. Open the evidence in the Brief, then select **Run again**. The preview reuses the same captures, so the second Run reports no changes.
+After the first dependency install, the fixture preview works without internet access, API keys, PostgreSQL, or a Python server. Open [localhost:5173](http://localhost:5173), log in with `preview@example.com` / `preview123`, and choose **Use example**. Confirm the business, review the Competitors, and select **Start Run**. Open the evidence in the Brief, then select **Run again**. The preview reuses the same captures, so the second Run reports no changes.
 
 On macOS or Linux, run `VITE_MOCK=1 npm run dev` in place of the last two PowerShell lines.
 
@@ -57,9 +61,10 @@ Olostep is the only data source: there are no HTML parsers or hand-written scrap
 
 | Olostep call | Where it is used | What we learned |
 | --- | --- | --- |
-| Search, `POST /v1/searches` | **Competitor discovery.** Searches `foodpanda.pk` for fast-food restaurants in the Owner's Service Area and its neighbouring areas, then ranks and de-duplicates restaurant pages (`src/rivalbite/collect/discovery.py`). | For Johar Town it returned real nearby restaurants (Dough Joe, NY 212, Fire Cheeza and others), excluding the Owner's own page. |
-| Scrape with `llm_extract`, `POST /v1/scrapes` | **Menu and Deals.** One call per restaurant page with a JSON schema for items, sizes, prices, Deals and rating (`src/rivalbite/olostep/schemas.py`). Also used on the Owner's own Foodpanda page to pre-fill Basket prices. | Costs 10 credits per page. Extraction is not deterministic: the same Caprinos page returned 73, 56, 10, 8 and 0 items on different attempts, so every result is validated (at least 5 items) and retried up to 3 times. |
-| Scrape on the restaurant's `/reviews` page | **Review evidence.** Original review text and dates; we quote reviews verbatim and link back to the page (`src/rivalbite/collect/snapshot.py`). | Returned about 30 reviews per restaurant. Star ratings per review are usually missing, so Themes are built from complaint text only. |
+| Answers, `POST /v1/answers` | **Competitor discovery (primary).** Asks for same-category Foodpanda rivals near the Owner, with a JSON schema (name, URL, area, rating, reason). The cuisine is inferred from the Owner's own menu (`collect/cuisine.py`), so a pizza place gets pizza rivals (`src/rivalbite/collect/discovery.py`). | For Eastern Oven in Johar Town it returned real pizza rivals (Pizza Max, Domino's, Broadway Pizza, Caprinos) with ratings and a reason, shown as the "Olostep Threat Match" badge. |
+| Search, `POST /v1/searches` | **Discovery fallback.** Used when Answers returns fewer than 2 usable results; searches `foodpanda.pk` with the cuisine and area, then ranks and de-duplicates pages. | For Johar Town it returned real nearby restaurants, excluding the Owner's own page. |
+| Scrape with `llm_extract`, `POST /v1/scrapes` | **Menu and Deals.** One call per restaurant page with a JSON schema for items, sizes, prices, Deals and rating (`src/rivalbite/olostep/schemas.py`). Also used on the Owner's own Foodpanda page to fill in their prices automatically (no manual Basket entry needed). | Costs 10 credits per page. Extraction is not deterministic: the same Caprinos page returned 73, 56, 10, 8 and 0 items on different attempts, so every result is validated (at least 5 items) and retried up to 3 times. |
+| Scrape on the restaurant's `/reviews` page | **Review evidence.** Original review text and dates; we quote reviews verbatim and link back to the page (`src/rivalbite/collect/snapshot.py`). | Returned about 30 reviews per restaurant. Star ratings per review are usually missing, so Groq groups review text into complaint and praise Themes. A Competitor's complaint is the Owner's opportunity; its praise is what it does better. |
 | Map, `POST /v1/maps`, then Scrape | **Owner website fallback.** Finds the menu page on the Owner's own site before scraping it (`src/rivalbite/api/setup.py`). | Brand homepages often have no prices: in early testing only 1 of 3 returned a usable menu, so Foodpanda is the primary source. |
 | `GET /user/credits/info` | **Run cost.** Free call; a Run's cost is the credit balance before minus after. | A Run on 3 Competitors costs roughly 60 to 100 credits, and nothing for pages served from the Snapshot cache. |
 
