@@ -8,6 +8,9 @@ import { restaurantLabel, restaurantUrl } from './foodpanda'
 import type { ActionBrief, BasketItem, BasketPrice, Business, BusinessIn, Competitor, Credentials, RunOut, ServiceArea } from './types'
 
 const demoEmail = 'preview@example.com'
+const queueTime = 500
+const collectionTime = 2000
+const concurrentCollections = 3
 const areas: ServiceArea[] = [
   { id: 'johar-town', name: 'Johar Town', neighbours: ['faisal-town', 'wapda-town'] },
   { id: 'faisal-town', name: 'Faisal Town', neighbours: ['johar-town', 'model-town'] },
@@ -108,6 +111,7 @@ async function previewPassword(email: string, password: string) {
 }
 
 export async function mockFetch(path: string, options: { method: string; headers: Headers; body?: string }): Promise<Response> {
+  if (path === '/health') return Response.json({ status: 'ok', fixtures_mode: true })
   if (path === '/auth/login' || path === '/auth/signup') {
     const credentials: Credentials = JSON.parse(options.body ?? '{}')
     if (!credentials.email || !credentials.password || credentials.password.length < 6) {
@@ -223,9 +227,8 @@ export async function mockFetch(path: string, options: { method: string; headers
   const match = /^\/runs\/(\d+)(\/brief)?$/.exec(path)
   const run = match && read<RunOut>(`run.${owner}.${match[1]}`)
   if (run && match) {
-    const elapsed = Date.now() - run.id
-    const complete = elapsed >= 4000
-    if (match[2] && complete && runStatus(run).status === 'completed') {
+    const current = runStatus(run)
+    if (match[2] && current.status === 'completed') {
       const input = read<{ competitors: Competitor[]; prices: BasketPrice[] }>(`run-input.${owner}.${run.id}`)
       const ownFries = input?.prices.find(price => price.basket_item_id === 'fries' && !price.is_minimum)?.price_pkr
       const matchedFries = input?.competitors.flatMap(competitor => {
@@ -247,11 +250,11 @@ export async function mockFetch(path: string, options: { method: string; headers
       const selectedWithCapture = input?.competitors.find(competitor => capturedMenus.has(competitor.foodpanda_url))
       const previousRunId = (read<number[]>(`run-ids.${owner}.${run.business_id}`) ?? []).find(previousId => {
         const previous = read<RunOut>(`run.${owner}.${previousId}`)
-        return previousId < run.id && previous && previous.id + 4000 <= run.id && runStatus(previous).status === 'completed'
+        return previousId < run.id && previous && runStatus(previous, run.id).status === 'completed'
       })
       const brief: ActionBrief = {
         run_id: run.id,
-        generated_at: new Date(run.id + 4000).toISOString(),
+        generated_at: current.finished_at ?? current.started_at,
         // Fixture Runs reuse the same captures. There are no before/after changes to report.
         change_log: previousRunId ? { previous_run_id: previousRunId, changes: [] } : null,
         prose_available: true,
@@ -287,22 +290,29 @@ export async function mockFetch(path: string, options: { method: string; headers
       return Response.json(brief)
     }
     if (!match[2]) {
-      return Response.json(runStatus(run))
+      return Response.json(current)
     }
+    if (current.status === 'insufficient_data') return Response.json({ detail: current.message }, { status: 409 })
   }
   return Response.json({ detail: 'Data unavailable. Start from Business setup.' }, { status: 404 })
 }
 
-function runStatus(run: RunOut): RunOut {
-  const complete = Date.now() - run.id >= 4000
+function runStatus(run: RunOut, now = Date.now()): RunOut {
+  const elapsed = now - run.id - queueTime
+  const duration = Math.ceil(run.progress.length / concurrentCollections) * collectionTime
+  const complete = elapsed >= duration
   const insufficient = run.progress.filter(item => !item.error).length < 2
   return {
     ...run,
-    status: complete ? insufficient ? 'insufficient_data' : 'completed' : 'running',
+    status: complete ? insufficient ? 'insufficient_data' : 'completed' : elapsed < 0 ? 'queued' : 'running',
     message: complete && insufficient ? 'At least two Competitors need captured menus to produce an Action Brief.' : null,
-    finished_at: complete ? new Date(run.id + 4000).toISOString() : null,
-    progress: run.progress.map(({ name, error }) => ({
-      name, error: complete ? error : undefined, status: complete ? error ? 'failed' : 'done' : 'scraping',
-    })),
+    finished_at: complete ? new Date(run.id + queueTime + duration).toISOString() : null,
+    credits_used: complete ? 0 : null,
+    progress: run.progress.map(({ name, error }, index) => {
+      const timeInBatch = elapsed - Math.floor(index / concurrentCollections) * collectionTime
+      if (timeInBatch < 0) return { name, status: 'pending' }
+      if (timeInBatch < collectionTime) return { name, status: 'scraping' }
+      return { name, status: error ? 'failed' : 'done', error }
+    }),
   }
 }
