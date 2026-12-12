@@ -118,3 +118,36 @@ async def test_seed_demo_run_gives_a_ready_brief(env):  # noqa: F811
     run_id = await seed_demo_run(admin, replace(settings), bid)
     assert run_id and admin.execute("SELECT status FROM runs WHERE id = %s", (run_id,)).fetchone()[0] == "completed"
     assert await seed_demo_run(admin, settings, bid) is None
+
+
+def test_second_run_is_refused_while_one_is_active_and_failed_brief_is_409(env):  # noqa: F811
+    client, _ = setup_app(env, None)
+    _, _, admin = env
+    h = signup(client)
+    bid = business(client, h, [("Caprinos", CAPRINOS), ("Papa Johns", PAPA)])
+    admin.execute("INSERT INTO runs (business_id, status) VALUES (%s, 'running')", (bid,))
+    assert client.post(f"/businesses/{bid}/runs", headers=h).status_code == 409
+    rid = admin.execute("SELECT id FROM runs").fetchone()[0]
+    admin.execute("UPDATE runs SET status = 'failed', message = 'boom' WHERE id = %s", (rid,))
+    r = client.get(f"/runs/{rid}/brief", headers=h)
+    assert r.status_code == 409 and "boom" in r.json()["detail"]
+
+
+async def test_a_hung_run_is_stopped_and_marked_failed(env, monkeypatch):  # noqa: F811
+    import asyncio
+
+    from rivalbite.runs import orchestrator
+    client, ctx = setup_app(env, None)
+    _, _, admin = env
+    h = signup(client)
+    bid = business(client, h, [("Caprinos", CAPRINOS), ("Papa Johns", PAPA)])
+    rid = admin.execute("INSERT INTO runs (business_id, status) VALUES (%s, 'queued') RETURNING id", (bid,)).fetchone()[0]
+
+    async def hang(*a, **k):
+        await asyncio.sleep(60)
+
+    monkeypatch.setattr(orchestrator, "_execute", hang)
+    monkeypatch.setattr(orchestrator, "RUN_TIMEOUT_SECONDS", 0.2)
+    await orchestrator.execute_run(ctx, rid)
+    row = admin.execute("SELECT status, message FROM runs WHERE id = %s", (rid,)).fetchone()
+    assert row[0] == "failed" and "too long" in row[1]

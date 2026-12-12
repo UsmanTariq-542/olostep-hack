@@ -29,6 +29,11 @@ class Settings:
     max_competitors: int = 5
     token_hours: int = 24
 
+    @property
+    def jwt_secret_is_safe(self) -> bool:
+        """False for the placeholder or a short secret: tokens signed with it could be forged."""
+        return self.jwt_secret != "change-me" and len(self.jwt_secret) >= 32
+
     @classmethod
     def from_env(cls) -> Settings:
         e = os.environ.get

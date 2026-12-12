@@ -44,6 +44,11 @@ async def get_olostep(settings: Settings = Depends(get_settings)) -> AsyncIterat
         yield client
 
 
+def require_safe_secret(settings: Settings) -> None:
+    if not settings.jwt_secret_is_safe:
+        raise HTTPException(503, "JWT_SECRET is not set to a long random value (see .env.example)")
+
+
 def current_owner_id(
     creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
     conn: psycopg.Connection = Depends(get_db),
@@ -55,6 +60,7 @@ def current_owner_id(
             "ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email RETURNING id",
             (DEMO_EMAIL,),
         ).fetchone()[0]
+    require_safe_secret(settings)
     owner_id = decode_token(creds.credentials, settings.jwt_secret) if creds else None
     if owner_id is None or conn.execute("SELECT 1 FROM owners WHERE id = %s", (owner_id,)).fetchone() is None:
         raise HTTPException(401, "Not authenticated")
