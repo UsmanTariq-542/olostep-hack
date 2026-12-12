@@ -301,6 +301,14 @@ details > div { margin-top: .625rem; }
 .evidence-entry blockquote { margin-top: 0; }
 .unavailable { margin-block: 1rem; padding: .875rem 1rem; border-radius: .625rem; background: var(--warning-tint); color: var(--warning); }
 .unavailable ul { margin-bottom: 0; padding-left: 1.25rem; }
+.change-log { margin-block: 1.25rem; padding: 1rem; border: 1px solid #a9c7b6; border-radius: .875rem; background: var(--green-tint); }
+.change-log > p:last-child { margin-bottom: 0; }
+.change-rows { display: grid; gap: .75rem; list-style: none; margin: 1rem 0 0; padding: 0; }
+.change-rows li { padding: .75rem 1rem; border-radius: .625rem; background: var(--surface); }
+.change-rows p { margin: .25rem 0; }
+.change-rows dl { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: .625rem 0 0; }
+.change-rows dt { font-size: .8125rem; color: var(--muted); }
+.change-rows dd { margin: 0; overflow-wrap: anywhere; }
 blockquote { margin: .75rem 0; padding-left: .875rem; border-left: 3px solid #a9c7b6; }
 
 @media (max-width: 380px) {
