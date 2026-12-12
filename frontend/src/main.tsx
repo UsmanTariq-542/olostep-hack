@@ -19,8 +19,12 @@ function useData<T>(load: () => Promise<T>) {
   return state
 }
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="panel"><h1>{title}</h1>{children}</section>
+function Panel({ title, size = 'standard', children }: {
+  title: string
+  size?: 'compact' | 'standard' | 'wide'
+  children: ReactNode
+}) {
+  return <section className={`panel panel--${size}`}><h1>{title}</h1>{children}</section>
 }
 
 function Notice({ error }: { error?: string }) {
@@ -31,7 +35,10 @@ function Layout() {
   const token = useSyncExternalStore(session.subscribe, session.get)
   return <>
     <header><div className="header-inner">
-      <Link className="brand" to="/">Rival<span>Bite</span></Link>
+      <Link className="brand" to="/">
+        <span className="brand-mark" aria-hidden="true">R</span>
+        <span>RivalBite</span>
+      </Link>
       <div className="header-actions">
         {mockMode && <span className="badge">Fixture preview</span>}
         {token && <button className="secondary" onClick={() => session.set(null)}>Log out</button>}
@@ -72,7 +79,7 @@ function Auth({ mode }: { mode: 'login' | 'signup' }) {
   }
 
   if (token) return <Navigate to="/setup" replace />
-  return <Panel title={label}>
+  return <Panel title={label} size="compact">
     {mockMode && <p>Use a sample email and a password of at least six characters to open the preview.</p>}
     <form onSubmit={submit}>
       <label>Email<input name="email" type="email" autoComplete="email" required /></label>
@@ -161,7 +168,11 @@ function CompetitorSet({ id }: { id: number }) {
     <Notice error={error} />
     {competitors?.length ? <>
       <ul className="rows">{competitors.map(competitor => <li key={competitor.foodpanda_url}>
-        <strong>{competitor.name}</strong><Source url={competitor.foodpanda_url} />
+        <div>
+          <strong>{competitor.name}</strong>
+          {competitor.similarity_reason && <p className="row-note">{competitor.similarity_reason}</p>}
+        </div>
+        <Source url={competitor.foodpanda_url} />
       </li>)}</ul>
       <button disabled={busy} onClick={start}>{busy ? 'Starting…' : 'Start Run'}</button>
     </> : <>
@@ -196,13 +207,16 @@ function RunProgress({ id }: { id: number }) {
   }, [id, navigate, attempt])
 
   const terminalError = run?.status === 'failed' || run?.status === 'insufficient_data'
+  const completed = run?.progress.filter(item => item.status === 'done').length ?? 0
   return <Panel title="Run progress">
     <Notice error={error || (terminalError ? run.message || 'The Run could not produce an Action Brief.' : undefined)} />
     {error && <button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry status check</button>}
     {terminalError && <Link to={`/competitors?business=${run.business_id}`}>Back to Competitor Set</Link>}
-    <p role="status">{run ? `${run.progress.filter(item => item.status === 'done').length} of ${run.progress.length} complete` : 'Loading Run…'}</p>
+    <p className="progress-caption" role="status">{run ? `${completed} of ${run.progress.length} complete` : 'Loading Run…'}</p>
+    {!!run?.progress.length && <progress aria-label="Competitors complete" value={completed} max={run.progress.length} />}
     <ul className="rows">{run?.progress.map(item => <li key={item.name}>
-      <strong>{item.name}</strong><span className="badge">{item.status}</span>{item.error && <span>{item.error}</span>}
+      <div><strong>{item.name}</strong>{item.error && <p className="row-note">{item.error}</p>}</div>
+      <span className="badge status" data-status={item.status}>{item.status}</span>
     </li>)}</ul>
   </Panel>
 }
@@ -224,10 +238,10 @@ function Brief({ id }: { id: number }) {
     return () => { active = false }
   }, [id])
 
-  return <Panel title="Action Brief">
+  return <Panel title="Action Brief" size="wide">
     <Notice error={error} />
     {!brief && !error && <p role="status">Loading Action Brief…</p>}
-    {mockMode && brief && <p>Sample Actions using captured Foodpanda data.</p>}
+    {mockMode && brief && <p className="brief-note">Sample Actions using captured Foodpanda data.</p>}
     {brief && <ol className="actions">{brief.actions.map(action => <li key={action.rank}>
       <h2>{action.title}</h2><p>{action.why}</p>
       <div className="labels"><span className="badge">Confidence · {action.confidence}</span><span className="badge">Effort · {action.effort}</span></div>
