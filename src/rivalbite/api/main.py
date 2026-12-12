@@ -2,7 +2,7 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from rivalbite.api import auth, competitors, setup
+from rivalbite.api import auth, competitors, runs, setup
 from rivalbite.api.deps import get_settings
 from rivalbite.config import Settings
 
@@ -17,7 +17,7 @@ def create_app() -> FastAPI:
     def health(settings: Settings = Depends(get_settings)):
         return {"status": "ok", "fixtures_mode": settings.fixtures_mode}
 
-    for module in (auth, setup, competitors):
+    for module in (auth, setup, competitors, runs):
         app.include_router(module.router)
     return app
 

@@ -48,7 +48,7 @@ Base URL (local): `http://localhost:8000`. All routes except `/auth/*` and `/hea
 - Competitor progress: `pending`, `scraping`, `done`, `failed`.
 
 ## Rules the frontend can rely on
-1. `ActionBrief.actions` has 3 to 5 items sorted by `rank`; each has at least one `evidence` entry with a `url`.
+1. `ActionBrief.actions` has 1 to 5 items (usually 3 to 5; fewer when little is evidence-backed) sorted by `rank`; each has at least one `evidence` entry with a `url`.
 2. `change_log` is `null` on the first Run. An empty `changes` list means "nothing changed" and must be shown as such.
 3. `unavailable` lists Competitors that failed; show them, never hide them.
 4. If `prose_available` is false, `why` still holds the computed facts as plain text.
