@@ -1,0 +1,70 @@
+{
+  "request": {
+    "url_to_scrape": "https://foodpanda.pk/restaurant/u3bx/papa-johns-johar-town/reviews",
+    "formats": [
+      "json"
+    ],
+    "llm_extract": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "overall_rating": {
+            "type": "string"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rating": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "id": "scrape_7qn2ulas7y0d",
+    "object": "scrape",
+    "created": 1797064879,
+    "url": "https://foodpanda.pk/restaurant/u3bx/papa-johns-johar-town/reviews",
+    "retrieve_id": "7qn2ulas7y0d",
+    "from_cache": false,
+    "cache": {
+      "from_cache": false,
+      "cached": null
+    },
+    "result": {
+      "html_content": null,
+      "markdown_content": null,
+      "text_content": null,
+      "json_content": "{\"overall_rating\":\"4.6/5\",\"reviews\":[{\"rating\":null,\"date\":\"11/12/2026\",\"text\":\"papdia is love\"},{\"rating\":null,\"date\":\"10/12/2026\",\"text\":\"It was to good hot and fresh\"},{\"rating\":null,\"date\":\"04/12/2026\",\"text\":\"amazing taste as always❤️\"},{\"rating\":null,\"date\":\"04/12/2026\",\"text\":\"Sauce is not good\"},{\"rating\":null,\"date\":\"01/12/2026\",\"text\":\"Good\"},{\"rating\":null,\"date\":\"30/11/2026\",\"text\":\"fresh amd never disappoints\"},{\"rating\":null,\"date\":\"30/11/2026\",\"text\":\"always good\"},{\"rating\":null,\"date\":\"30/11/2026\",\"text\":\"always fresh , tasty amd piping hot, my go to for midmight cravings\"},{\"rating\":null,\"date\":\"29/11/2026\",\"text\":\"very good 👍\"},{\"rating\":null,\"date\":\"27/11/2026\",\"text\":\"acha h kafi\"},{\"rating\":null,\"date\":\"21/11/2026\",\"text\":\"mazedaaarrr\"},{\"rating\":null,\"date\":\"13/11/2026\",\"text\":\"Great... Thank you\"},{\"rating\":null,\"date\":\"13/11/2026\",\"text\":\"amazing 😍\"},{\"rating\":null,\"date\":\"12/11/2026\",\"text\":\"Pizza was good this time... Thanks\"},{\"rating\":null,\"date\":\"10/11/2026\",\"text\":\"fantastic food\"},{\"rating\":null,\"date\":\"07/11/2026\",\"text\":\"wings were yummy will order again and they will be 20 not 6 😋\"},{\"rating\":null,\"date\":\"29/09/2026\",\"text\":\"Good pizza\"},{\"rating\":null,\"date\":\"05/11/2026\",\"text\":\"Great\"},{\"rating\":null,\"date\":\"05/11/2026\",\"text\":\"Nice\"},{\"rating\":null,\"date\":\"02/11/2026\",\"text\":\"Great\"},{\"rating\":null,\"date\":\"30/10/2026\",\"text\":\"Delivered Hot and Fresh with Fast delivery.\"},{\"rating\":null,\"date\":\"24/10/2026\",\"text\":\"Yesterday's order review... Tandoori chicken pizza is the best\"},{\"rating\":null,\"date\":\"20/10/2026\",\"text\":\"Good\"},{\"rating\":null,\"date\":\"19/10/2026\",\"text\":\"was good came hot, fresh, and good amount of cheese\"},{\"rating\":null,\"date\":\"18/10/2026\",\"text\":\"the taste is amazing 🤩 full of topping I love it\"},{\"rating\":null,\"date\":\"09/10/2026\",\"text\":\"Good as always.\"},{\"rating\":null,\"date\":\"02/10/2026\",\"text\":\"To good 😊\"},{\"rating\":null,\"date\":\"29/09/2026\",\"text\":\"Top-Taste\"},{\"rating\":null,\"date\":\"28/09/2026\",\"text\":\"good experience and full taste full and full crispy 😜 good experience\"},{\"rating\":null,\"date\":\"27/09/2026\",\"text\":\"Good and fresh\"}]}",
+      "html_hosted_url": null,
+      "markdown_hosted_url": null,
+      "text_hosted_url": null,
+      "json_hosted_url": "https://olostep-storage.s3.us-east-1.amazonaws.com/json_7qn2ulas7y0d.json",
+      "links_on_page": [],
+      "network_calls": null,
+      "screenshot_hosted_url": null,
+      "image_queued": null,
+      "page_metadata": {
+        "status_code": 200
+      },
+      "size_exceeded": false,
+      "file_hosted_url": null
+    },
+    "credits_consumed": 10,
+    "metadata": {},
+    "cost_usd": null
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "request": {
+    "url_to_scrape": "https://foodpanda.pk/restaurant/odd7/delish-pizza-bar-johar-town/reviews",
+    "formats": [
+      "json"
+    ],
+    "llm_extract": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "overall_rating": {
+            "type": "string"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rating": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "id": "scrape_fw94vwu4hp33",
+    "object": "scrape",
+    "created": 1797064826,
+    "url": "https://foodpanda.pk/restaurant/odd7/delish-pizza-bar-johar-town/reviews",
+    "retrieve_id": "fw94vwu4hp33",
+    "from_cache": false,
+    "cache": {
+      "from_cache": false,
+      "cached": null
+    },
+    "result": {
+      "html_content": null,
+      "markdown_content": null,
+      "text_content": null,
+      "json_content": "{\"overall_rating\":\"4.6/5\",\"reviews\":[{\"rating\":null,\"date\":\"03/11/2026\",\"text\":\"best pizza\"},{\"rating\":null,\"date\":\"02/11/2026\",\"text\":\"spinich alfrado is my favourite\"},{\"rating\":null,\"date\":\"09/10/2026\",\"text\":\"best pizza in town\"},{\"rating\":null,\"date\":\"10/10/2026\",\"text\":\"delicious pizza\"},{\"rating\":null,\"date\":\"05/10/2026\",\"text\":\"Amazing pizza\"},{\"rating\":null,\"date\":\"28/09/2026\",\"text\":\"incredible pizza!!! 10/10\"},{\"rating\":null,\"date\":\"03/09/2026\",\"text\":\"best pizza in the town\"},{\"rating\":null,\"date\":\"16/07/2026\",\"text\":\"Yummmy mac & cheese\"},{\"rating\":null,\"date\":\"04/07/2026\",\"text\":\"There was no garlic mayo sauce with it. Bring back that sauce.\"},{\"rating\":null,\"date\":\"19/06/2026\",\"text\":\"Pizza is good. Jo sath sauce aii ha wo farig ha\"},{\"rating\":null,\"date\":\"17/06/2026\",\"text\":\"Best pizza in lahore in my opinion\"},{\"rating\":null,\"date\":\"14/06/2026\",\"text\":\"Specially requested to make it fresh k chass ajaye. And they did it!\"},{\"rating\":null,\"date\":\"09/06/2026\",\"text\":\"Favourite\"},{\"rating\":null,\"date\":\"30/05/2026\",\"text\":\"Loved the taste\"},{\"rating\":null,\"date\":\"14/05/2026\",\"text\":\"highly recommend\"},{\"rating\":null,\"date\":\"14/05/2026\",\"text\":\"sooo good always tastly\"},{\"rating\":null,\"date\":\"13/05/2026\",\"text\":\"Los pollos thin crust is best. But never try there beef flavor they are terrible\"},{\"rating\":null,\"date\":\"02/05/2026\",\"text\":\"Okay this one deservess reveiw like bhttt maze ka tha bht bht\"},{\"rating\":null,\"date\":\"23/04/2026\",\"text\":\"Amazing pizza, the Hawaiian killed it.\"},{\"rating\":null,\"date\":\"06/04/2026\",\"text\":\"perfect 👍\"},{\"rating\":null,\"date\":\"11/10/2026\",\"text\":\"Good taste\"},{\"rating\":null,\"date\":\"16/02/2026\",\"text\":\"tandori chicken is the best\"},{\"rating\":null,\"date\":\"11/02/2026\",\"text\":\"So good\"},{\"rating\":null,\"date\":\"04/02/2026\",\"text\":\"5✨ to Sicilian chicken pizza 🍕\"},{\"rating\":null,\"date\":\"01/02/2026\",\"text\":\"Always good\"},{\"rating\":null,\"date\":\"23/01/2026\",\"text\":\"Addicting\"},{\"rating\":null,\"date\":\"16/01/2026\",\"text\":\"Hamesha sy love but pizza was sicilian\"},{\"rating\":null,\"date\":\"17/01/2026\",\"text\":\"loved everything,thank you following the instructions\"},{\"rating\":null,\"date\":\"29/08/2026\",\"text\":\"Crust was a bit hard this time. But good flav\"},{\"rating\":null,\"date\":\"02/01/2026\",\"text\":\"pizza top\"}]}",
+      "html_hosted_url": null,
+      "markdown_hosted_url": null,
+      "text_hosted_url": null,
+      "json_hosted_url": "https://olostep-storage.s3.us-east-1.amazonaws.com/json_fw94vwu4hp33.json",
+      "links_on_page": [],
+      "network_calls": null,
+      "screenshot_hosted_url": null,
+      "image_queued": null,
+      "page_metadata": {
+        "status_code": 200
+      },
+      "size_exceeded": false,
+      "file_hosted_url": null
+    },
+    "credits_consumed": 10,
+    "metadata": {},
+    "cost_usd": null
+  }
+}

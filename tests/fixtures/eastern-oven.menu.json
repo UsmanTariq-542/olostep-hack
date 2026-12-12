@@ -1,0 +1,88 @@
+{
+  "request": {
+    "url_to_scrape": "https://foodpanda.pk/restaurant/xexe/eastern-oven-johar-town",
+    "formats": [
+      "json"
+    ],
+    "llm_extract": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "restaurant": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "string"
+          },
+          "review_count": {
+            "type": "string"
+          },
+          "menu_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string"
+                },
+                "price_pkr": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "deals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "id": "scrape_ny68rx3zxztn",
+    "object": "scrape",
+    "created": 1797064723,
+    "url": "https://foodpanda.pk/restaurant/xexe/eastern-oven-johar-town",
+    "retrieve_id": "ny68rx3zxztn",
+    "from_cache": false,
+    "cache": {
+      "from_cache": false,
+      "cached": null
+    },
+    "result": {
+      "html_content": null,
+      "markdown_content": null,
+      "text_content": null,
+      "json_content": "{\"restaurant\":\"Eastern Oven - Johar Town\",\"rating\":\"4.8/5\",\"review_count\":\"5000+\",\"menu_items\":[{\"name\":\"Zinger Combo\",\"description\":\"1 zinger burger, 1 fries, 1 drink\",\"size\":\"345 ml\",\"price_pkr\":\"Rs. 600\",\"category\":\"Fast Food\"},{\"name\":\"Creamy Pasta\",\"description\":null,\"size\":\"Serves 1\",\"price_pkr\":\"Rs. 900\",\"category\":\"Fast Food\"},{\"name\":\"Zinger Burger\",\"description\":null,\"size\":\"Serves 1\",\"price_pkr\":\"Rs. 500\",\"category\":\"Fast Food\"},{\"name\":\"Sandwich\",\"description\":\"Delicious sandwiches!\",\"size\":null,\"price_pkr\":\"Rs. 900\",\"category\":\"Fast Food\"},{\"name\":\"Spin Rolls\",\"description\":\"Delicious Spin Rolls featuring a perfect blend of seasoned filling wrapped in soft flatbread and pan-fried to golden perfection. A quick satisfying meal ideal for on-the-go enjoyment.\",\"size\":null,\"price_pkr\":\"Rs. 500\",\"category\":\"Fast Food\"},{\"name\":\"Nuggets\",\"description\":null,\"size\":\"10 pcs\",\"price_pkr\":\"Rs. 699\",\"category\":\"Fast Food\"},{\"name\":\"French Fries\",\"description\":\"Golden crispy fries seasoned with sea salt and served hot - a perfect side for any meal!\",\"size\":null,\"price_pkr\":\"Rs. 400\",\"category\":\"Fast Food\"},{\"name\":\"Wings\",\"description\":null,\"size\":\"6 pcs\",\"price_pkr\":\"Rs. 500\",\"category\":\"Fast Food\"},{\"name\":\"Classic Chicken Tikka Pizza\",\"description\":\"Spiced chicken, melted cheese, and vibrant toppings on a crispy, flavorful crust.\",\"size\":null,\"price_pkr\":\"from Rs. 1,050\",\"category\":\"Classic Oven Pizza\"},{\"name\":\"Classic Fajita Pizza\",\"description\":\"A flavorful pizza topped with seasoned grilled meat, peppers, onions, and melted cheese.\",\"size\":null,\"price_pkr\":\"from Rs. 1,050\",\"category\":\"Classic Oven Pizza\"},{\"name\":\"Classic Chicken Lovers Pizza\",\"description\":\"Savory pizza topped with tender chicken, fresh vegetables, and melted cheese on a crispy crust.\",\"size\":null,\"price_pkr\":\"from Rs. 1,050\",\"category\":\"Classic Oven Pizza\"},{\"name\":\"Classic Chicken Tandoori Pizza\",\"description\":\"Spiced chicken on a crispy crust, topped with tangy sauce and fresh vegetables.\",\"size\":null,\"price_pkr\":\"from Rs. 1,050\",\"category\":\"Classic Oven Pizza\"},{\"name\":\"Classic Cheese Delight Pizza\",\"description\":\"A savory pizza topped with melted cheese, fresh herbs, and a crispy crust.\",\"size\":null,\"price_pkr\":\"from Rs. 1,050\",\"category\":\"Classic Oven Pizza\"},{\"name\":\"Afghani Classic Pizza\",\"description\":\"Savory flatbread topped with seasoned meat, vegetables, and melted cheese, baked to perfection.\",\"size\":null,\"price_pkr\":\"from Rs. 1,050\",\"category\":\"Classic Oven Pizza\"},{\"name\":\"Eastern Oven Special Hot & Spicy Pizza\",\"description\":\"A flavorful, spicy pizza topped with a variety of fresh ingredients and zesty sauce.\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Special Pizza\"},{\"name\":\"Eastern Oven Special Peri Peri Pizza\",\"description\":\"Spicy peri peri pizza topped with fresh ingredients and a crispy, flavorful crust.\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Special Pizza\"},{\"name\":\"Eastern Oven Special Euro Pizza\",\"description\":\"A flavorful pizza topped with fresh vegetables, cheese, and a blend of spices.\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Special Pizza\"},{\"name\":\"Eastern Oven Special Fiesta Pizza\",\"description\":\"A flavorful pizza topped with vibrant vegetables, spices, and a blend of cheeses.\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Special Pizza\"},{\"name\":\"Eastern Oven Special Lasagna Pizza\",\"description\":\"Layered pasta with cheese, sauce, and toppings baked to perfection in a pizza style.\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Special Pizza\"},{\"name\":\"Eastern Oven Supreme Pizza\",\"description\":\"A flavorful pizza topped with fresh vegetables, cheese, and a blend of spices.\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Top Favorite Pizza\"},{\"name\":\"Eastern Oven Special Pizza\",\"description\":\"A flavorful pizza topped with fresh vegetables, cheese, and a blend of spices.\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Top Favorite Pizza\"},{\"name\":\"Eastern Oven Malai Boti Pizza\",\"description\":\"Spiced grilled meat on a cheesy pizza with aromatic herbs and flavorful toppings.\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Top Favorite Pizza\"},{\"name\":\"Eastern Oven Kabab Pizza\",\"description\":\"Savory pizza topped with spiced meat, fresh vegetables, and aromatic herbs, baked to perfection.\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Top Favorite Pizza\"},{\"name\":\"Extra Speical\",\"description\":\"Extra Special pizza from our Eastern Oven Top collection featuring premium toppings and authentic flavors baked to perfection!\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Top Favorite Pizza\"},{\"name\":\"Super Duper\",\"description\":\"A delightful Eastern oven-baked pizza loaded with generous toppings and authentic flavors. Crispy crust perfectly charred in traditional tandoor style with melted cheese and fresh ingredients creating an unforgettable taste experience.\",\"size\":null,\"price_pkr\":\"from Rs. 1,100\",\"category\":\"Eastern Oven Top Favorite Pizza\"},{\"name\":\"Eastern Oven Kabab Crust Pizza\",\"description\":\"Savory pizza topped with spiced meat, fresh vegetables, and aromatic herbs on a crispy crust.\",\"size\":\"1 Large\",\"price_pkr\":\"from Rs. 1,500\",\"category\":\"Eastern Oven Signature Pizza\"},{\"name\":\"Eastern Oven Crown Crust Pizza\",\"description\":\"A flavorful pizza with a unique crown crust, topped with fresh ingredients and spices.\",\"size\":\"1 Large\",\"price_pkr\":\"from Rs. 1,500\",\"category\":\"Eastern Oven Signature Pizza\"},{\"name\":\"Eastern Oven Cheese Crust Pizza\",\"description\":\"Cheesy pizza with a crispy crust, topped with flavorful ingredients and baked to perfection.\",\"size\":\"1 Large\",\"price_pkr\":\"from Rs. 1,500\",\"category\":\"Eastern Oven Signature Pizza\"},{\"name\":\"Eastern Oven Chicken Bihari Kabab Pizza\",\"description\":\"Spiced chicken kebab topped on a flavorful pizza with a blend of aromatic ingredients.\",\"size\":\"1 Large\",\"price_pkr\":\"from Rs. 1,500\",\"category\":\"Eastern Oven Signature Pizza\"},{\"name\":\"Eastern Oven BBQ Pizza\",\"description\":\"Savory pizza topped with barbecue sauce, cheese, and a blend of flavorful ingredients.\",\"size\":\"1 Large\",\"price_pkr\":\"from Rs. 1,500\",\"category\":\"Eastern Oven Signature Pizza\"},{\"name\":\"Pepsi - 350 ml\",\"description\":\"The Bold, Refreshing & STRONG cola! Click to add to your meal.\",\"size\":\"350 ml\",\"price_pkr\":\"Rs. 150\",\"category\":\"Beverages\"},{\"name\":\"7up - 350 ml\",\"description\":\"A Light & Refreshing Lemon-lime soda to pair with your food! Click to add to your meal.\",\"size\":\"350 ml\",\"price_pkr\":\"Rs. 150\",\"category\":\"Beverages\"},{\"name\":\"Aquafina Water - 500 ml\",\"description\":\"Pure water for a perfect taste! Click to add refreshing water to your meal.\",\"size\":\"500 ml\",\"price_pkr\":\"Rs. 120\",\"category\":\"Beverages\"}],\"deals\":[\"App-only deals: Download the app to unlock more discounts\",\"Up to 50% off on selected items; auto applied\",\"Deal 1: Large 13 inch pizza of your choice with 1 liter drink — Rs. 1,450 (was Rs. 2,900)\",\"Deal 2: 2 Spin rolls, 6 wings, fries, 500 ml drink — Rs. 1,199 (was Rs. 1,498.75)\",\"Deal 3 (Singles deal): 1 small pizza of your choice with 345 ml drink — Rs. 649.00 (was Rs. 865.33)\",\"Deal 4: 2 Large Pizza — Rs. 2,500.00 (was Rs. 2,873.56)\",\"Deal 5: 2 Zinger Burger, Fries, 500 ml drink — Rs. 1,199 (was Rs. 1,498.75)\"]}",
+      "html_hosted_url": null,
+      "markdown_hosted_url": null,
+      "text_hosted_url": null,
+      "json_hosted_url": "https://olostep-storage.s3.us-east-1.amazonaws.com/json_ny68rx3zxztn.json",
+      "links_on_page": [],
+      "network_calls": null,
+      "screenshot_hosted_url": null,
+      "image_queued": null,
+      "page_metadata": {
+        "status_code": 200
+      },
+      "size_exceeded": false,
+      "file_hosted_url": null
+    },
+    "credits_consumed": 10,
+    "metadata": {},
+    "cost_usd": null
+  }
+}
