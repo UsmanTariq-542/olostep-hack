@@ -96,7 +96,7 @@ export function BasketConfirm({ businessId, extractMenu }: { businessId: number;
     }
   }
 
-  if (loading) return <p role="status">Loading Basket prices…</p>
+  if (loading) return <p role="status" className="state-note">Loading Basket prices…</p>
   if (!items.length) return <>
     <p role="alert" className="error">{error || 'The Basket is unavailable.'}</p>
     <button onClick={() => { setLoading(true); setError(''); setAttempt(attempt + 1) }}>Retry</button>
@@ -109,7 +109,7 @@ export function BasketConfirm({ businessId, extractMenu }: { businessId: number;
     <nav className="basket-nav" aria-label="Basket categories">
       {groupItems(items).map(([category], index) => <a key={category} href={`#basket-category-${index}`}>{category}</a>)}
     </nav>
-    {extractionError && <p role="status">{extractionError}</p>}
+    {extractionError && <p role="status" className="state-note">{extractionError}</p>}
     <form onSubmit={save} noValidate>
       <table className="basket-table">
         <thead><tr><th scope="col">Basket Item</th><th scope="col">Price (PKR)</th></tr></thead>
