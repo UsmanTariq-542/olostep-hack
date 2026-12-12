@@ -5,7 +5,7 @@ import type { BasketItem, BasketPrice } from './types'
 
 const sourceLabels = { foodpanda: 'Foodpanda', website: 'Website', manual: 'Manual' }
 
-export function BasketConfirm({ businessId }: { businessId: number }) {
+export function BasketConfirm({ businessId, extractMenu }: { businessId: number; extractMenu: boolean }) {
   const navigate = useNavigate()
   const [items, setItems] = useState<BasketItem[]>([])
   const [prices, setPrices] = useState<BasketPrice[]>([])
@@ -21,14 +21,14 @@ export function BasketConfirm({ businessId }: { businessId: number }) {
     async function load() {
       try {
         const [business, basket, saved] = await Promise.all([
-          api.business(businessId), api.basket(), api.basketPrices(businessId),
+          extractMenu ? api.business(businessId) : Promise.resolve(null), api.basket(), api.basketPrices(businessId),
         ])
         let found = saved
-        if (!saved.length && (business.foodpanda_url || business.website)) {
+        if (!saved.length && (business?.foodpanda_url || business?.website)) {
           try {
             found = await api.extractBasket(businessId)
           } catch {
-            if (active) setExtractionError('Menu prices could not be extracted. You can enter them below.')
+            if (active) setExtractionError('Menu prices could not be extracted. You can enter any prices below.')
           }
         }
         if (!active) return
@@ -45,20 +45,21 @@ export function BasketConfirm({ businessId }: { businessId: number }) {
     }
     void load()
     return () => { active = false }
-  }, [businessId, attempt])
+  }, [businessId, extractMenu, attempt])
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
-    const missing = items.filter(item => !Number.isSafeInteger(Number(values[item.id])) || Number(values[item.id]) <= 0)
-    if (missing.length) {
-      setError(`Enter a whole PKR price greater than zero for ${missing.map(item => item.label).join(', ')}.`)
+    const entered = items.filter(item => (values[item.id] ?? '') !== '')
+    const invalid = entered.filter(item => !Number.isSafeInteger(Number(values[item.id])) || Number(values[item.id]) <= 0)
+    if (invalid.length) {
+      setError(`Enter a whole PKR price greater than zero for ${invalid.map(item => item.label).join(', ')}.`)
       return
     }
     setSaving(true)
     try {
       await api.saveBasket(businessId, {
-        prices: items.map(item => {
+        prices: entered.map(item => {
           const original = prices.find(price => price.basket_item_id === item.id)
           const value = Number(values[item.id])
           return original?.price_pkr === value ? original : {
@@ -66,7 +67,7 @@ export function BasketConfirm({ businessId }: { businessId: number }) {
           }
         }),
       })
-      navigate(`/competitors?business=${businessId}`)
+      navigate(`/competitors?business=${businessId}`, { replace: true })
     } catch (error) {
       setError((error as Error).message)
     } finally {
@@ -80,7 +81,7 @@ export function BasketConfirm({ businessId }: { businessId: number }) {
     <button onClick={() => { setLoading(true); setError(''); setAttempt(attempt + 1) }}>Retry</button>
   </>
   return <>
-    <p>Check each price in PKR and fill in any missing values.</p>
+    <p>Enter prices in PKR for the items you sell. You can leave any item blank.</p>
     {extractionError && <p role="status">{extractionError}</p>}
     <form onSubmit={save} noValidate>
       <table className="basket-table">
@@ -92,14 +93,17 @@ export function BasketConfirm({ businessId }: { businessId: number }) {
           return <tr key={item.id}>
             <th scope="row"><label htmlFor={`price-${item.id}`}>{item.label}</label></th>
             <td>
-              <input id={`price-${item.id}`} type="number" min="1" step="1" inputMode="numeric" required
-                placeholder="Enter price" value={value} disabled={saving}
-                aria-describedby={`source-${item.id}`}
-                onChange={event => setValues({ ...values, [item.id]: event.target.value })} />
-              <span id={`source-${item.id}`} className={`badge${value ? '' : ' badge--missing'}`}>
-                {value ? sourceLabels[source] : 'Missing'}
+              <input id={`price-${item.id}`} type="number" min="1" step="1" inputMode="numeric"
+                placeholder="Optional" value={value} disabled={saving}
+                aria-describedby={value ? `source-${item.id}` : undefined}
+                onChange={event => {
+                  const price = event.target.value
+                  setValues(current => ({ ...current, [item.id]: price }))
+                }} />
+              {value && <span id={`source-${item.id}`} className="badge">
+                {sourceLabels[source]}
                 {value && original?.price_pkr === Number(value) && original.is_minimum ? ' · From price' : ''}
-              </span>
+              </span>}
             </td>
           </tr>
         })}</tbody>

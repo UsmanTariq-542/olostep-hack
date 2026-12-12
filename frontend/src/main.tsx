@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, mockMode, session } from './api'
 import { BasketConfirm } from './BasketConfirm'
 import type { ActionBrief, Competitor, RunOut, ServiceArea } from './types'
@@ -115,7 +115,7 @@ function Setup() {
         foodpanda_url: String(form.get('foodpanda')).trim() || null,
         service_area_id: String(form.get('area')),
       })
-      navigate(`/setup/${business.id}/basket`)
+      navigate(`/setup/${business.id}/basket`, { state: { extractMenu: true } })
     } catch (error) {
       setError((error as Error).message)
     } finally {
@@ -272,8 +272,9 @@ function RunRoute({ brief = false }: { brief?: boolean }) {
 
 function BasketRoute() {
   const id = Number(useParams().id)
+  const extractMenu = useLocation().state?.extractMenu === true
   if (!Number.isSafeInteger(id) || id < 1) return <Navigate to="/setup" replace />
-  return <Panel title="Confirm Basket prices"><BasketConfirm key={id} businessId={id} /></Panel>
+  return <Panel title="Confirm Basket prices"><BasketConfirm key={id} businessId={id} extractMenu={extractMenu} /></Panel>
 }
 
 createRoot(document.getElementById('root')!).render(

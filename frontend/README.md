@@ -7,8 +7,9 @@ From this directory, run `npm install` and `npm run dev`. The default API URL is
 For the fixture preview, set `VITE_MOCK=1` in `.env.local` before starting Vite.
 Sign up with sample credentials or log in as `preview@example.com` with
 `preview123`. For the extraction preview, enter Eastern Oven, select Johar Town,
-and add `https://foodpanda.pk/restaurant/xexe/eastern-oven-johar-town`. Fill in
-missing Basket prices, save, discover Competitors, and start a Run. The preview
+and add `https://foodpanda.pk/restaurant/xexe/eastern-oven-johar-town`. Review
+the extracted Basket prices, leave any other items blank, save, discover
+Competitors, and start a Run. The preview
 uses fixture data and browser storage. Use sample credentials only.
 
 Run `npm run build` to type-check and build the app.
