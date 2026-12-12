@@ -1,0 +1,7 @@
+[project]
+name = "olostep-hack"
+version = "0.1.0"
+description = "Olostep hackathon project"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
