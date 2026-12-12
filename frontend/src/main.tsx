@@ -1,8 +1,9 @@
-import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, mockMode, session } from './api'
 import { BasketConfirm } from './BasketConfirm'
+import { ChangeLog } from './ChangeLog'
 import { restaurantLabel, restaurantUrl } from './foodpanda'
 import type { ActionBrief, Competitor, RunOut, ServiceArea } from './types'
 import './style.css'
@@ -321,8 +322,11 @@ function Source({ url, label = 'Open Foodpanda source' }: { url: string; label?:
 }
 
 function Brief({ id }: { id: number }) {
+  const navigate = useNavigate()
   const [brief, setBrief] = useState<ActionBrief>()
+  const { data: run, error: runError } = useData(useCallback(() => api.run(id), [id]))
   const [error, setError] = useState('')
+  const [starting, setStarting] = useState(false)
   useEffect(() => {
     let active = true
     api.brief(id).then(
@@ -332,10 +336,26 @@ function Brief({ id }: { id: number }) {
     return () => { active = false }
   }, [id])
 
+  async function rerun() {
+    if (!run || starting) return
+    setStarting(true)
+    setError('')
+    try {
+      const next = await api.startRun(run.business_id)
+      navigate(`/run/${next.id}`)
+    } catch (error) {
+      setError((error as Error).message)
+    } finally {
+      setStarting(false)
+    }
+  }
+
   return <Panel title="Action Brief" size="wide">
-    <Notice error={error} />
+    <Notice error={error || runError} />
     {!brief && !error && <p role="status">Loading Action Brief…</p>}
     {mockMode && brief && <p className="brief-note">Sample Actions using captured Foodpanda data.</p>}
+    {brief && !brief.prose_available && <p className="brief-note" role="status">This Brief shows the available facts and evidence.</p>}
+    {brief?.change_log && <ChangeLog key={brief.change_log.previous_run_id} log={brief.change_log} />}
     {brief && <ol className="actions">{brief.actions.map(action => <li key={action.rank} value={action.rank}>
       <h2>{action.title}</h2><p>{action.why}</p>
       <div className="labels"><span className="badge">Confidence · {action.confidence}</span><span className="badge">Effort · {action.effort}</span></div>
@@ -348,7 +368,12 @@ function Brief({ id }: { id: number }) {
       <h2>Data unavailable</h2>
       <ul>{brief.unavailable.map(item => <li key={item.name}><strong>{item.name}</strong> · {item.reason}</li>)}</ul>
     </aside>}
-    <Link to="/setup">Back to Business setup</Link>
+    <div className="page-actions">
+      <Link to={run ? `/competitors?business=${run.business_id}` : '/setup'}>
+        {run ? 'Back to Competitor Set' : 'Back to Business setup'}
+      </Link>
+      {brief && <button onClick={() => void rerun()} disabled={!run || starting}>{starting ? 'Starting…' : 'Run again'}</button>}
+    </div>
   </Panel>
 }
 

@@ -231,26 +231,41 @@ export async function mockFetch(path: string, options: { method: string; headers
       const matchedFries = input?.competitors.flatMap(competitor => {
         const item = capturedMenus.get(competitor.foodpanda_url)?.menu_items.find(item => item.name === 'Plain Fries')
         const price = capturedPrice(item?.price_pkr)
-        return item && price !== null ? [{ kind: 'link', url: competitor.foodpanda_url,
+        return item && price !== null ? [{ price, kind: 'link', url: competitor.foodpanda_url,
           text: `${competitor.name}: ${item.name}, PKR ${price.toLocaleString('en-PK')}` }] : []
       }) ?? []
+      const sortedPrices = matchedFries.map(item => item.price).sort((a, b) => a - b)
+      const middle = Math.floor(sortedPrices.length / 2)
+      const median = sortedPrices.length
+        ? (sortedPrices[middle] + sortedPrices[Math.floor((sortedPrices.length - 1) / 2)]) / 2 : null
+      const hasComparison = ownFries != null && median !== null
       const deal = ownMenu.deals.find((entry: string) => entry.startsWith('Deal 3:') || entry.startsWith('Deal 3 ('))
-      const quote = reviews.find(({ text }) => text.startsWith('There was no garlic mayo'))
+      const sauceReviews = reviews.filter(({ text }) => /garlic mayo sauce|jo sath sauce/i.test(text))
+      const hasSauceTheme = sauceReviews.length >= 2 && input?.competitors.some(competitor =>
+        competitor.foodpanda_url === delish.request.url_to_scrape,
+      )
+      const selectedWithCapture = input?.competitors.find(competitor => capturedMenus.has(competitor.foodpanda_url))
+      const previousRunId = (read<number[]>(`run-ids.${owner}.${run.business_id}`) ?? []).find(previousId => {
+        const previous = read<RunOut>(`run.${owner}.${previousId}`)
+        return previousId < run.id && previous && previous.id + 4000 <= run.id && runStatus(previous).status === 'completed'
+      })
       const brief: ActionBrief = {
         run_id: run.id,
         generated_at: new Date(run.id + 4000).toISOString(),
-        change_log: null,
+        // Fixture Runs reuse the same captures. There are no before/after changes to report.
+        change_log: previousRunId ? { previous_run_id: previousRunId, changes: [] } : null,
         prose_available: true,
         unavailable: run.progress.flatMap(item => item.error ? [{ name: item.name, reason: item.error }] : []),
         actions: [
           {
-            rank: 1, kind: ownFries != null && matchedFries.length ? 'price_gap' : 'rival_deal',
-            title: ownFries != null && matchedFries.length ? 'Compare your regular fries price' : 'Check the single-serve pizza bundle',
-            why: ownFries != null && matchedFries.length
-              ? `Your confirmed price is PKR ${ownFries.toLocaleString('en-PK')}. The evidence shows matched menu items and their prices.`
-              : 'The captured menu shows how Eastern Oven bundles a small pizza and a drink.',
+            rank: 1, kind: hasComparison ? 'price_gap' : 'rival_deal',
+            title: hasComparison ? 'Compare your regular fries price' : 'Review the Zinger Combo format',
+            why: hasComparison
+              ? `Your confirmed price is PKR ${ownFries.toLocaleString('en-PK')}. The median of ${matchedFries.length} captured Competitor prices is PKR ${median.toLocaleString('en-PK')}.`
+              : 'The Eastern Oven capture shows a Zinger Combo that includes fries and a drink.',
             confidence: 'medium', effort: 'low',
-            evidence: ownFries != null && matchedFries.length ? matchedFries : [{ kind: 'link', url: eastern.request.url_to_scrape, text: deal }],
+            evidence: hasComparison ? matchedFries.map(({ kind, url, text }) => ({ kind, url, text }))
+              : [{ kind: 'link', url: eastern.request.url_to_scrape, text: 'Zinger Combo: 1 zinger burger, 1 fries, 1 drink' }],
           },
           {
             rank: 2, kind: 'rival_deal', title: 'Review your small pizza and drink Deal',
@@ -259,10 +274,13 @@ export async function mockFetch(path: string, options: { method: string; headers
             evidence: [{ kind: 'link', url: eastern.request.url_to_scrape, text: deal }],
           },
           {
-            rank: 3, kind: 'rival_weakness', title: 'Check that sauce goes out with orders',
-            why: 'A Delish Pizza Bar review mentioned missing garlic mayo.',
+            rank: 3, kind: hasSauceTheme ? 'rival_weakness' : 'rival_deal',
+            title: hasSauceTheme ? 'Check that sauce goes out with orders' : 'Review a selected Competitor’s menu',
+            why: hasSauceTheme ? `${sauceReviews.length} captured Delish Pizza Bar reviews mention missing sauce or dissatisfaction with the sauce.`
+              : `Use the ${selectedWithCapture?.name ?? 'captured'} menu to compare how items and Deals are presented.`,
             confidence: 'low', effort: 'low',
-            evidence: [{ kind: 'quote', url: reviewsCapture.request.url_to_scrape, text: quote?.text }],
+            evidence: hasSauceTheme ? sauceReviews.slice(0, 2).map(({ text }) => ({ kind: 'quote', url: reviewsCapture.request.url_to_scrape, text }))
+              : [{ kind: 'link', url: selectedWithCapture?.foodpanda_url ?? eastern.request.url_to_scrape }],
           },
         ],
       }
