@@ -42,7 +42,7 @@ An independent pizza or fast-food owner in Lahore competes with a dozen nearby o
 3. **Own menu:**
    - If the Business is on Foodpanda, it is found and scraped.
    - Otherwise, if the Owner gave a website, RivalBite finds its menu page and extracts prices.
-   - In every case the Owner sees the extracted Basket prices on a confirm screen and can fix or fill them in (8-item form is the fallback).
+   - The Owner can review extracted prices and enter any prices that apply. Every Basket Item is optional and an empty Basket can proceed to a Run.
 4. **Competitor Set:** RivalBite proposes 4 Competitors (max 5) at a similar level in the Service Area. The Owner can remove any, or add one by pasting its Foodpanda URL.
 5. **Run:** progress screen shows each Competitor as pending, scraping, done or failed.
 6. **Action Brief:** 3 to 5 Actions with evidence tabs. If an earlier Run exists, a **Change Log** appears at the top.
@@ -75,7 +75,7 @@ An independent pizza or fast-food owner in Lahore competes with a dozen nearby o
 - FR-D6: Prices are parsed into integer PKR from formats such as `1,212`, `Rs. 600`, `From Rs. 649`. "From" prices are flagged as minimum prices.
 
 ### 6.5 Basket matching and comparison
-- FR-M1: The **Basket** is about 8 Basket Items defined by item type and size. Proposed starting list (tune against real data): Small classic pizza, Medium classic pizza, Large classic pizza, Zinger burger, Regular fries, Wings (6 pcs), 1.5 L drink, Family deal (large pizza + sides + drink).
+- FR-M1: The **Basket** covers common Lahore fast food, including pizza, burgers, pasta, wraps, fried chicken, sides, drinks, desserts and Deals. Each Basket Item identifies a comparable type and size. Price comparisons use only confirmed Business prices with matching Competitor prices.
 - FR-M2: An LLM (Groq) maps each menu item to at most one Basket Item, with size, or to none. Unmatched items are not price-compared.
 - FR-M3: Price gaps, averages, medians and "how many rivals run a Deal Y does not" are computed in Python, never by the LLM.
 - FR-M4: Review Themes: the LLM groups each Competitor's reviews into themes (for example late delivery, cold food, small portions, high price) with a count and verbatim quotes. Reviews may be English or Roman Urdu; themes and Actions are written in English; quotes stay in the original text.
