@@ -57,6 +57,9 @@ export const api = {
   extractBasket: (id: number) => request<BasketPrice[]>(`/businesses/${id}/own-menu/extract`, 'POST'),
   saveBasket: (id: number, data: BasketPricesIn) => request<BasketPrice[]>(`/businesses/${id}/basket-prices`, 'PUT', data),
   discover: (id: number) => request<Competitor[]>(`/businesses/${id}/competitors/discover`, 'POST'),
+  competitors: (id: number) => request<Competitor[]>(`/businesses/${id}/competitors`),
+  saveCompetitors: (id: number, competitors: Competitor[]) =>
+    request<Competitor[]>(`/businesses/${id}/competitors`, 'PUT', { competitors }),
   startRun: (id: number) => request<RunOut>(`/businesses/${id}/runs`, 'POST'),
   run: (id: number) => request<RunOut>(`/runs/${id}`),
   brief: (id: number) => request<ActionBrief>(`/runs/${id}/brief`),

@@ -3,6 +3,8 @@ import delish from '../../tests/fixtures/delish-pizza-bar.menu.json'
 import caprinos from '../../tests/fixtures/caprinos.menu.json'
 import papaJohns from '../../tests/fixtures/papa-johns.menu.json'
 import reviewsCapture from '../../tests/fixtures/delish-pizza-bar.reviews.json'
+import searchCapture from '../../tests/fixtures/search.johar-town-pizza.json'
+import { restaurantLabel, restaurantUrl } from './foodpanda'
 import type { ActionBrief, BasketItem, BasketPrice, Business, BusinessIn, Competitor, Credentials, RunOut, ServiceArea } from './types'
 
 const demoEmail = 'preview@example.com'
@@ -55,16 +57,37 @@ const fixtureMatches: Record<string, string> = {
   creamy_pasta: 'Creamy Pasta', soft_drink: 'Pepsi - 350 ml', water: 'Aquafina Water - 500 ml',
 }
 const menuCaptures = [delish, caprinos, papaJohns]
-const competitors: Competitor[] = menuCaptures.map((capture, index) => {
-  const menu = JSON.parse(capture.response.result.json_content)
-  const url = capture.request.url_to_scrape
+type CapturedMenu = {
+  restaurant: string
+  rating: string | null
+  review_count: string | null
+  menu_items: { name: string; size: string | null; price_pkr: string | null }[]
+  deals: string[]
+}
+const capturedMenus = new Map(menuCaptures.map(capture => [
+  capture.request.url_to_scrape, JSON.parse(capture.response.result.json_content) as CapturedMenu,
+] as const)) as Map<string, CapturedMenu>
+const searchURLs = [...new Set(searchCapture.response.result.links
+  .map(link => restaurantUrl(link.url.replace(/\/reviews(?:\?.*)?$/, '')))
+  .filter((url): url is string => url !== null))]
+
+function toCompetitor(url: string, suggested = false): Competitor {
+  const menu = capturedMenus.get(url)
+  const rating = Number.parseFloat(menu?.rating ?? '')
   return {
-    id: index + 1,
-    name: menu.restaurant || 'Papa Johns - Johar Town',
+    name: menu?.restaurant || restaurantLabel(url),
     foodpanda_url: url,
     included: true,
+    rating: Number.isFinite(rating) ? rating : null,
+    review_count: menu?.review_count ?? null,
+    similarity_reason: suggested ? 'Pizza restaurant found in the Johar Town search.' : null,
   }
-})
+}
+
+function capturedPrice(raw: string | null | undefined) {
+  const amount = raw?.match(/^(?:from\s+)?(?:rs\.?\s*)?([\d,]+(?:\.\d{1,2})?)$/i)?.[1]
+  return amount === undefined ? null : Math.round(Number(amount.replaceAll(',', '')))
+}
 const ownMenu = JSON.parse(eastern.response.result.json_content)
 const reviews: { text: string }[] = JSON.parse(reviewsCapture.response.result.json_content).reviews
 
@@ -136,7 +159,7 @@ export async function mockFetch(path: string, options: { method: string; headers
       const rawPrice: string | undefined = item?.price_pkr
       return {
         basket_item_id: id,
-        price_pkr: rawPrice ? Number(rawPrice.replace(/[^\d]/g, '')) : null,
+        price_pkr: capturedPrice(rawPrice),
         source: business.foodpanda_url ? 'foodpanda' : 'website',
         is_minimum: /^from\b/i.test(rawPrice ?? ''),
       }
@@ -153,8 +176,26 @@ export async function mockFetch(path: string, options: { method: string; headers
     if (!valid) return Response.json({ detail: 'Enter valid whole PKR prices for Basket Items.' }, { status: 422 })
     return Response.json(save(priceKey, prices))
   }
+  const competitorKey = `competitors.${owner}.${businessId}`
+  const ownURL = restaurantUrl(business?.foodpanda_url ?? '')
   if (business && path === `/businesses/${business.id}/competitors/discover`) {
-    return Response.json(competitors)
+    const candidates = searchURLs
+      .filter(url => url !== ownURL && (!/eastern oven/i.test(business.name) || url !== eastern.request.url_to_scrape))
+      .sort((left, right) => Number(capturedMenus.has(right)) - Number(capturedMenus.has(left)))
+      .slice(0, 4)
+    const proposals = business.service_area_id === 'johar-town' ? candidates.map(url => toCompetitor(url, true)) : []
+    return Response.json(proposals)
+  }
+  if (business && path === `/businesses/${business.id}/competitors`) {
+    if (options.method === 'GET') return Response.json(read<Competitor[]>(competitorKey) ?? [])
+    const input: Competitor[] = JSON.parse(options.body ?? '{}').competitors
+    if (!Array.isArray(input) || input.length > 5) return Response.json({ detail: 'Include up to five Competitors.' }, { status: 422 })
+    const urls = input.map(item => restaurantUrl(item.foodpanda_url))
+    const invalid = urls.some(url => !url || url === ownURL) || new Set(urls).size !== urls.length
+    if (invalid) return Response.json({ detail: 'Enter unique Foodpanda restaurant URLs other than your own.' }, { status: 422 })
+    return Response.json(save(competitorKey, input.map((item, index) => ({
+      ...toCompetitor(urls[index]!), similarity_reason: item.similarity_reason, included: item.included,
+    }))))
   }
   if (business && path === `/businesses/${business.id}/runs`) {
     const runIdsKey = `run-ids.${owner}.${businessId}`
@@ -162,6 +203,8 @@ export async function mockFetch(path: string, options: { method: string; headers
     if (options.method === 'GET') {
       return Response.json(runIds.map(id => runStatus(read<RunOut>(`run.${owner}.${id}`)!)))
     }
+    const competitors = (read<Competitor[]>(competitorKey) ?? []).filter(item => item.included)
+    if (competitors.length < 2) return Response.json({ detail: 'Include at least two Competitors.' }, { status: 409 })
     const id = Math.max(Date.now(), (read<number>('last-run-id') ?? 0) + 1)
     save('last-run-id', id)
     const run: RunOut = {
@@ -169,9 +212,12 @@ export async function mockFetch(path: string, options: { method: string; headers
       business_id: business.id,
       status: 'queued',
       started_at: new Date(id).toISOString(),
-      progress: competitors.map(({ name }) => ({ name, status: 'pending' })),
+      progress: competitors.map(({ name, foodpanda_url }) => capturedMenus.has(foodpanda_url)
+        ? { name, status: 'pending' }
+        : { name, status: 'pending', error: 'No menu capture is available in fixture mode.' }),
     }
     save(runIdsKey, [id, ...runIds])
+    save(`run-input.${owner}.${id}`, { competitors, prices: confirmed })
     return Response.json(save(`run.${owner}.${id}`, run), { status: 202 })
   }
   const match = /^\/runs\/(\d+)(\/brief)?$/.exec(path)
@@ -179,7 +225,15 @@ export async function mockFetch(path: string, options: { method: string; headers
   if (run && match) {
     const elapsed = Date.now() - run.id
     const complete = elapsed >= 4000
-    if (match[2] && complete) {
+    if (match[2] && complete && runStatus(run).status === 'completed') {
+      const input = read<{ competitors: Competitor[]; prices: BasketPrice[] }>(`run-input.${owner}.${run.id}`)
+      const ownFries = input?.prices.find(price => price.basket_item_id === 'fries' && !price.is_minimum)?.price_pkr
+      const matchedFries = input?.competitors.flatMap(competitor => {
+        const item = capturedMenus.get(competitor.foodpanda_url)?.menu_items.find(item => item.name === 'Plain Fries')
+        const price = capturedPrice(item?.price_pkr)
+        return item && price !== null ? [{ kind: 'link', url: competitor.foodpanda_url,
+          text: `${competitor.name}: ${item.name}, PKR ${price.toLocaleString('en-PK')}` }] : []
+      }) ?? []
       const deal = ownMenu.deals.find((entry: string) => entry.startsWith('Deal 3:') || entry.startsWith('Deal 3 ('))
       const quote = reviews.find(({ text }) => text.startsWith('There was no garlic mayo'))
       const brief: ActionBrief = {
@@ -187,13 +241,16 @@ export async function mockFetch(path: string, options: { method: string; headers
         generated_at: new Date(run.id + 4000).toISOString(),
         change_log: null,
         prose_available: true,
-        unavailable: [],
+        unavailable: run.progress.flatMap(item => item.error ? [{ name: item.name, reason: item.error }] : []),
         actions: [
           {
-            rank: 1, kind: 'price_gap', title: 'Check the price of your Zinger Burger',
-            why: 'Confirm the standalone price shown on the Eastern Oven menu.',
-            confidence: 'high', effort: 'low',
-            evidence: [{ kind: 'link', url: eastern.request.url_to_scrape }],
+            rank: 1, kind: ownFries != null && matchedFries.length ? 'price_gap' : 'rival_deal',
+            title: ownFries != null && matchedFries.length ? 'Compare your regular fries price' : 'Check the single-serve pizza bundle',
+            why: ownFries != null && matchedFries.length
+              ? `Your confirmed price is PKR ${ownFries.toLocaleString('en-PK')}. The evidence shows matched menu items and their prices.`
+              : 'The captured menu shows how Eastern Oven bundles a small pizza and a drink.',
+            confidence: 'medium', effort: 'low',
+            evidence: ownFries != null && matchedFries.length ? matchedFries : [{ kind: 'link', url: eastern.request.url_to_scrape, text: deal }],
           },
           {
             rank: 2, kind: 'rival_deal', title: 'Review your small pizza and drink Deal',
@@ -220,10 +277,14 @@ export async function mockFetch(path: string, options: { method: string; headers
 
 function runStatus(run: RunOut): RunOut {
   const complete = Date.now() - run.id >= 4000
+  const insufficient = run.progress.filter(item => !item.error).length < 2
   return {
     ...run,
-    status: complete ? 'completed' : 'running',
+    status: complete ? insufficient ? 'insufficient_data' : 'completed' : 'running',
+    message: complete && insufficient ? 'At least two Competitors need captured menus to produce an Action Brief.' : null,
     finished_at: complete ? new Date(run.id + 4000).toISOString() : null,
-    progress: run.progress.map(({ name }) => ({ name, status: complete ? 'done' : 'scraping' })),
+    progress: run.progress.map(({ name, error }) => ({
+      name, error: complete ? error : undefined, status: complete ? error ? 'failed' : 'done' : 'scraping',
+    })),
   }
 }
