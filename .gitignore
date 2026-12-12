@@ -24,3 +24,5 @@ Thumbs.db
 # Event and proposal documents (contain promo code, not for the public repo)
 docs/*.pdf
 docs/*.docx
+
+video

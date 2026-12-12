@@ -65,6 +65,7 @@ export const api = {
     }
     return request<CompetitorEntry[]>(`/businesses/${id}/competitors`, 'PUT', { competitors })
   },
+  runs: (id: number) => request<RunOut[]>(`/businesses/${id}/runs`),
   startRun: (id: number) => request<RunOut>(`/businesses/${id}/runs`, 'POST'),
   run: (id: number) => request<RunOut>(`/runs/${id}`),
   brief: (id: number) => request<ActionBrief>(`/runs/${id}/brief`),
