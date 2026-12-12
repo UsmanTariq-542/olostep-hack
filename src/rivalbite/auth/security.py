@@ -29,6 +29,6 @@ def create_token(owner_id: int, secret: str, hours: int = 24, now: datetime | No
 def decode_token(token: str, secret: str) -> int | None:
     """Owner id from a valid, unexpired token; None otherwise."""
     try:
-        return int(jwt.decode(token, secret, algorithms=["HS256"])["sub"])
+        return int(jwt.decode(token, secret, algorithms=["HS256"], options={"require": ["exp", "sub"]})["sub"])
     except (jwt.PyJWTError, KeyError, ValueError):
         return None

@@ -9,6 +9,8 @@ RivalBite: competitor intelligence for Lahore fast-food owners (Olostep hackatho
 - Never edit `tests/fixtures/*` (real Olostep captures). Never commit `.env` or any key.
 - Do not change `src/rivalbite/models.py` or `specs/contracts.md` without both developers agreeing.
 - Do not install dependencies or add services without saying so in the PR.
+- Use sync `psycopg` (with `asyncio.to_thread` in async code). Never `AsyncConnection`: it fails on Windows' default event loop.
+- Every route that touches a Business or Run must check the Owner owns it (`load_business`, `_owned_run`).
 
 ## Stack
 Python 3.13 (uv), FastAPI, PostgreSQL 16 (local, SQL migrations in `db/migrations/`), React + Vite + TypeScript, Olostep API, Groq API.

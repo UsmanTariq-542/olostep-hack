@@ -34,6 +34,7 @@ from rivalbite.olostep.client import OlostepError
 
 log = logging.getLogger("rivalbite.runs")
 CONCURRENCY = 3
+RUN_TIMEOUT_SECONDS = 15 * 60
 MIN_COMPETITORS = 2
 VALID_TRANSITIONS = {
     "queued": {"running", "failed"},
@@ -80,7 +81,10 @@ def mark_stale_runs(conn: psycopg.Connection) -> int:
 async def execute_run(ctx: RunContext, run_id: int) -> None:
     conn = ctx.connect()
     try:
-        await _execute(ctx, conn, run_id)
+        await asyncio.wait_for(_execute(ctx, conn, run_id), timeout=RUN_TIMEOUT_SECONDS)
+    except TimeoutError:
+        log.error("Run %s timed out", run_id)
+        _set_status(conn, run_id, "failed", "The run took too long and was stopped. Please try again.")
     except Exception:  # noqa: BLE001  any failure must end the Run cleanly, never leave it "running"
         log.exception("Run %s failed", run_id)
         try:

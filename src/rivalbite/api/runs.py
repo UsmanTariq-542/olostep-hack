@@ -43,6 +43,8 @@ def start_run(
                                (business_id,)).fetchall()
     if len(competitors) < MIN_COMPETITORS:
         raise HTTPException(409, f"Add at least {MIN_COMPETITORS} competitors before starting a run.")
+    if conn.execute("SELECT 1 FROM runs WHERE business_id = %s AND status IN ('queued', 'running')", (business_id,)).fetchone():
+        raise HTTPException(409, "A run is already in progress for this business.")
     with conn.transaction():
         run_id = conn.execute("INSERT INTO runs (business_id, status) VALUES (%s, 'queued') RETURNING id",
                               (business_id,)).fetchone()[0]
@@ -69,7 +71,7 @@ def get_run(run_id: int, owner_id: int = Depends(current_owner_id), conn: psycop
 @router.get("/runs/{run_id}/brief", response_model=ActionBrief)
 def get_brief(run_id: int, owner_id: int = Depends(current_owner_id), conn: psycopg.Connection = Depends(get_db)):
     row = _owned_run(conn, owner_id, run_id)
-    if row[2] == "insufficient_data":
+    if row[2] in {"insufficient_data", "failed"}:
         raise HTTPException(409, row[6] or "Not enough data to produce an Action Brief.")
     stored = conn.execute("SELECT brief FROM action_briefs WHERE run_id = %s", (run_id,)).fetchone()
     if row[2] != "completed" or stored is None:

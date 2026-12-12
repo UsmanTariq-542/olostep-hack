@@ -243,3 +243,35 @@ def test_competitor_set_rejects_bad_input(env):
     assert client.put(url, json={"competitors": six}, headers=h).status_code == 422
     dup = [{"name": "A", "foodpanda_url": DELISH}, {"name": "B", "foodpanda_url": DELISH + "/"}]
     assert client.put(url, json={"competitors": dup}, headers=h).status_code == 422
+
+
+def test_weak_jwt_secret_is_refused(env):
+    client, _, _ = env
+    client.app.dependency_overrides[get_settings] = lambda: Settings(jwt_secret="change-me", database_url=URL)
+    assert client.post("/auth/signup", json={"email": "a@example.com", "password": "secret123"}).status_code == 503
+    client.app.dependency_overrides[get_settings] = lambda: Settings(jwt_secret="short", database_url=URL)
+    assert client.post("/auth/login", json={"email": "a@example.com", "password": "secret123"}).status_code == 503
+
+
+def test_business_links_are_validated_and_long_passwords_refused(env):
+    client, _, _ = env
+    h = signup(client)
+    body = {"name": "X", "service_area_id": "johar-town"}
+    assert client.post("/businesses", headers=h, json={**body, "foodpanda_url": "https://evil.example/restaurant/a/b"}).status_code == 422
+    assert client.post("/businesses", headers=h, json={**body, "website": "ftp://x.test"}).status_code == 422
+    ok = client.post("/businesses", headers=h, json={**body, "foodpanda_url": "https://www.foodpanda.pk/restaurant/xexe/eastern-oven-johar-town/reviews"})
+    assert ok.status_code == 200 and ok.json()["foodpanda_url"] == EASTERN
+    assert client.post("/auth/signup", json={"email": "b@example.com", "password": "x" * 200}).status_code == 422
+    bid = ok.json()["id"]
+    r = client.put(f"/businesses/{bid}/basket-prices", headers=h, json={"prices": [{"basket_item_id": "fries", "price_pkr": 99_999_999_999, "source": "manual"}]})
+    assert r.status_code == 422
+
+
+def test_token_without_expiry_is_rejected(env):
+    import jwt
+    client, _, _ = env
+    secret = "test-secret-that-is-long-enough-for-hs256-0123456789"
+    h = signup(client)
+    forged = jwt.encode({"sub": "1"}, secret, "HS256")  # validly signed but never expires
+    assert client.get("/me", headers={"Authorization": "Bearer " + forged}).status_code == 401
+    assert client.get("/me", headers=h).status_code == 200
