@@ -11,7 +11,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from rivalbite.auth.security import decode_token
 from rivalbite.config import Settings
 from rivalbite.db.connection import connect
+from rivalbite.llm.groq import GroqClient
 from rivalbite.olostep.client import OlostepClient
+from rivalbite.olostep.fixtures_client import FixturesOlostep
 
 DEMO_EMAIL = "demo@rivalbite.local"
 _bearer = HTTPBearer(auto_error=False)
@@ -30,7 +32,10 @@ def get_db(settings: Settings = Depends(get_settings)) -> Iterator[psycopg.Conne
         conn.close()
 
 
-async def get_olostep(settings: Settings = Depends(get_settings)) -> AsyncIterator[OlostepClient]:
+async def get_olostep(settings: Settings = Depends(get_settings)) -> AsyncIterator[OlostepClient | FixturesOlostep]:
+    if settings.fixtures_mode:  # offline demo and development: answers come from tests/fixtures
+        yield FixturesOlostep()
+        return
     if not settings.olostep_api_key:
         raise HTTPException(503, "OLOSTEP_API_KEY is not configured")
     async with OlostepClient(settings.olostep_api_key) as client:
@@ -52,3 +57,12 @@ def current_owner_id(
     if owner_id is None or conn.execute("SELECT 1 FROM owners WHERE id = %s", (owner_id,)).fetchone() is None:
         raise HTTPException(401, "Not authenticated")
     return owner_id
+
+
+async def get_groq(settings: Settings = Depends(get_settings)) -> AsyncIterator[GroqClient | None]:
+    """Groq client, or None when no key is set (callers then fall back to rules and plain facts)."""
+    if not settings.groq_api_key:
+        yield None
+        return
+    async with GroqClient(settings.groq_api_key, settings.groq_model) as client:
+        yield client
