@@ -133,6 +133,33 @@ button {
 button:hover:not(:disabled) { background: var(--accent-hover); }
 button:disabled { opacity: .65; cursor: default; }
 .panel--compact form button { width: 100%; }
+.auth-toggle {
+  display: flex;
+  gap: .25rem;
+  padding: .25rem;
+  margin-bottom: 1rem;
+  border-radius: .75rem;
+  background: var(--green-tint);
+}
+.auth-toggle a {
+  flex: 1;
+  padding: .5rem;
+  border-radius: .5rem;
+  text-align: center;
+  font-weight: 650;
+  text-decoration: none;
+}
+.auth-toggle a[aria-current="page"] { background: var(--surface); color: #20251f; }
+.basket-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.basket-table th, .basket-table td {
+  padding: .625rem .375rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.basket-table thead { font-size: .875rem; }
+.basket-table .badge { margin-top: .375rem; }
+.badge.badge--missing { background: var(--warning-tint); color: var(--warning); }
 .secondary { background: var(--surface); border-color: var(--border); color: inherit; }
 .secondary:hover:not(:disabled) { background: var(--green-tint); }
 .badge {

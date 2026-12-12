@@ -3,9 +3,32 @@ import delish from '../../tests/fixtures/delish-pizza-bar.menu.json'
 import caprinos from '../../tests/fixtures/caprinos.menu.json'
 import papaJohns from '../../tests/fixtures/papa-johns.menu.json'
 import reviewsCapture from '../../tests/fixtures/delish-pizza-bar.reviews.json'
-import type { ActionBrief, Business, BusinessIn, Competitor, Credentials, RunOut } from './types'
+import type { ActionBrief, BasketItem, BasketPrice, Business, BusinessIn, Competitor, Credentials, RunOut, ServiceArea } from './types'
 
-const token = 'rivalbite-fixture-session'
+const demoEmail = 'preview@example.com'
+const areas: ServiceArea[] = [
+  { id: 'johar-town', name: 'Johar Town', neighbours: ['faisal-town', 'wapda-town'] },
+  { id: 'faisal-town', name: 'Faisal Town', neighbours: ['johar-town', 'model-town'] },
+  { id: 'wapda-town', name: 'Wapda Town', neighbours: ['johar-town'] },
+  { id: 'model-town', name: 'Model Town', neighbours: ['faisal-town', 'gulberg'] },
+  { id: 'gulberg', name: 'Gulberg', neighbours: ['model-town', 'cantt'] },
+  { id: 'cantt', name: 'Cantt', neighbours: ['gulberg', 'dha'] },
+  { id: 'dha', name: 'DHA', neighbours: ['cantt'] },
+  { id: 'iqbal-town', name: 'Iqbal Town', neighbours: [] },
+]
+const basket: BasketItem[] = [
+  { id: 'pizza_small', label: 'Small classic pizza' },
+  { id: 'pizza_medium', label: 'Medium classic pizza' },
+  { id: 'pizza_large', label: 'Large classic pizza' },
+  { id: 'zinger_burger', label: 'Zinger Burger' },
+  { id: 'fries', label: 'Regular fries' },
+  { id: 'wings', label: 'Wings (6 pcs)' },
+  { id: 'drink_1_5l', label: '1.5 L drink' },
+  { id: 'family_deal', label: 'Family Deal' },
+]
+const fixtureMatches: Record<string, string> = {
+  zinger_burger: 'Zinger Burger', fries: 'French Fries', wings: 'Wings',
+}
 const menuCaptures = [delish, caprinos, papaJohns]
 const competitors: Competitor[] = menuCaptures.map((capture, index) => {
   const menu = JSON.parse(capture.response.result.json_content)
@@ -21,39 +44,102 @@ const ownMenu = JSON.parse(eastern.response.result.json_content)
 const reviews: { text: string }[] = JSON.parse(reviewsCapture.response.result.json_content).reviews
 
 function read<T>(key: string): T | null {
-  const value = sessionStorage.getItem('rivalbite.mock.' + key)
+  const value = localStorage.getItem('rivalbite.mock.' + key)
   return value ? JSON.parse(value) as T : null
 }
 
 function save<T>(key: string, value: T): T {
-  sessionStorage.setItem('rivalbite.mock.' + key, JSON.stringify(value))
+  localStorage.setItem('rivalbite.mock.' + key, JSON.stringify(value))
   return value
 }
 
-export function mockFetch(path: string, options: { method: string; headers: Headers; body?: string }): Response {
+async function previewPassword(email: string, password: string) {
+  const data = new TextEncoder().encode(JSON.stringify([email, password]))
+  const digest = await crypto.subtle.digest('SHA-256', data)
+  return Array.from(new Uint8Array(digest)).join(',')
+}
+
+export async function mockFetch(path: string, options: { method: string; headers: Headers; body?: string }): Promise<Response> {
   if (path === '/auth/login' || path === '/auth/signup') {
     const credentials: Credentials = JSON.parse(options.body ?? '{}')
     if (!credentials.email || !credentials.password || credentials.password.length < 6) {
       return Response.json({ detail: 'Enter an email and a password of at least six characters.' }, { status: 422 })
     }
+    const email = credentials.email.trim().toLowerCase()
+    const accountKey = `account.${email}`
+    const account = read<string>(accountKey)
+    const password = await previewPassword(email, credentials.password)
+    if (path === '/auth/signup') {
+      if (account || email === demoEmail) return Response.json({ detail: 'Email already exists.' }, { status: 409 })
+      save(accountKey, password)
+    } else if (email === demoEmail ? credentials.password !== 'preview123' : password !== account) {
+      return Response.json({ detail: 'Incorrect credentials.' }, { status: 401 })
+    }
+    const token = crypto.randomUUID()
+    save(`session.${token}`, email)
     return Response.json({ access_token: token, token_type: 'bearer' })
   }
-  if (options.headers.get('Authorization') !== `Bearer ${token}`) {
+  const token = options.headers.get('Authorization')?.match(/^Bearer (.+)$/)?.[1]
+  const owner = token && read<string>(`session.${token}`)
+  if (!owner) {
     return Response.json({ detail: 'Session expired.' }, { status: 401 })
   }
   if (path === '/service-areas') {
-    return Response.json([{ id: 'johar-town', name: 'Johar Town', neighbours: [] }])
+    return Response.json(areas)
   }
-  if (path === '/businesses' && options.method === 'POST') {
-    const business: BusinessIn = JSON.parse(options.body ?? '{}')
-    return Response.json(save('business', { ...business, id: 1 }))
+  if (path === '/basket') return Response.json(basket)
+  const businessKey = `businesses.${owner}`
+  const businesses = read<Business[]>(businessKey) ?? []
+  if (path === '/businesses') {
+    if (options.method === 'GET') return Response.json(businesses)
+    const input: BusinessIn = JSON.parse(options.body ?? '{}')
+    const lastId = read<number>('last-business-id') ?? 0
+    const business = { ...input, id: save('last-business-id', lastId + 1) }
+    save(businessKey, [...businesses, business])
+    return Response.json(business, { status: 201 })
   }
-  const business = read<Business>('business')
+  const businessId = Number(/^\/businesses\/(\d+)/.exec(path)?.[1])
+  const business = businesses.find(entry => entry.id === businessId)
+  const priceKey = `basket-prices.${owner}.${businessId}`
+  const confirmed = read<BasketPrice[]>(priceKey) ?? []
+  if (business && path === `/businesses/${business.id}`) return Response.json(business)
+  if (business && path === `/businesses/${business.id}/own-menu/extract`) {
+    const prices: BasketPrice[] = basket.map(({ id }) => {
+      const item = business.foodpanda_url === eastern.request.url_to_scrape
+        ? ownMenu.menu_items.find((item: { name: string }) => item.name === fixtureMatches[id])
+        : undefined
+      const rawPrice: string | undefined = item?.price_pkr
+      return {
+        basket_item_id: id,
+        price_pkr: rawPrice ? Number(rawPrice.replace(/[^\d]/g, '')) : null,
+        source: business.foodpanda_url ? 'foodpanda' : 'website',
+        is_minimum: /^from\b/i.test(rawPrice ?? ''),
+      }
+    })
+    return Response.json(prices)
+  }
+  if (business && path === `/businesses/${business.id}/basket-prices`) {
+    if (options.method === 'GET') return Response.json(confirmed)
+    const prices: BasketPrice[] = JSON.parse(options.body ?? '{}').prices
+    const missing = basket.filter(item => !prices?.some(price =>
+      price.basket_item_id === item.id && Number.isSafeInteger(price.price_pkr) && (price.price_pkr ?? 0) > 0,
+    ))
+    if (missing.length) return Response.json({ detail: `Missing prices: ${missing.map(item => item.label).join(', ')}` }, { status: 422 })
+    return Response.json(save(priceKey, prices))
+  }
   if (business && path === `/businesses/${business.id}/competitors/discover`) {
     return Response.json(competitors)
   }
   if (business && path === `/businesses/${business.id}/runs`) {
-    const id = Date.now()
+    const runIdsKey = `run-ids.${owner}.${businessId}`
+    const runIds = read<number[]>(runIdsKey) ?? []
+    if (options.method === 'GET') {
+      return Response.json(runIds.map(id => runStatus(read<RunOut>(`run.${owner}.${id}`)!)))
+    }
+    const missing = basket.filter(item => !confirmed.some(price => price.basket_item_id === item.id && (price.price_pkr ?? 0) > 0))
+    if (missing.length) return Response.json({ detail: `Missing confirmed prices: ${missing.map(item => item.label).join(', ')}` }, { status: 409 })
+    const id = Math.max(Date.now(), (read<number>('last-run-id') ?? 0) + 1)
+    save('last-run-id', id)
     const run: RunOut = {
       id,
       business_id: business.id,
@@ -61,10 +147,11 @@ export function mockFetch(path: string, options: { method: string; headers: Head
       started_at: new Date(id).toISOString(),
       progress: competitors.map(({ name }) => ({ name, status: 'pending' })),
     }
-    return Response.json(save(`run.${id}`, run), { status: 202 })
+    save(runIdsKey, [id, ...runIds])
+    return Response.json(save(`run.${owner}.${id}`, run), { status: 202 })
   }
   const match = /^\/runs\/(\d+)(\/brief)?$/.exec(path)
-  const run = match && read<RunOut>(`run.${match[1]}`)
+  const run = match && read<RunOut>(`run.${owner}.${match[1]}`)
   if (run && match) {
     const elapsed = Date.now() - run.id
     const complete = elapsed >= 4000
@@ -101,13 +188,18 @@ export function mockFetch(path: string, options: { method: string; headers: Head
       return Response.json(brief)
     }
     if (!match[2]) {
-      return Response.json({
-        ...run,
-        status: complete ? 'completed' : 'running',
-        finished_at: complete ? new Date(run.id + 4000).toISOString() : null,
-        progress: run.progress.map(({ name }) => ({ name, status: complete ? 'done' : 'scraping' })),
-      } satisfies RunOut)
+      return Response.json(runStatus(run))
     }
   }
   return Response.json({ detail: 'Data unavailable. Start from Business setup.' }, { status: 404 })
+}
+
+function runStatus(run: RunOut): RunOut {
+  const complete = Date.now() - run.id >= 4000
+  return {
+    ...run,
+    status: complete ? 'completed' : 'running',
+    finished_at: complete ? new Date(run.id + 4000).toISOString() : null,
+    progress: run.progress.map(({ name }) => ({ name, status: complete ? 'done' : 'scraping' })),
+  }
 }

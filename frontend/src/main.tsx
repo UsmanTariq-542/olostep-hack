@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNo
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, mockMode, session } from './api'
+import { BasketConfirm } from './BasketConfirm'
 import type { ActionBrief, Competitor, RunOut, ServiceArea } from './types'
 import './style.css'
 
@@ -58,7 +59,6 @@ function Auth({ mode }: { mode: 'login' | 'signup' }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const label = mode === 'login' ? 'Log in' : 'Sign up'
-  const otherPath = mode === 'login' ? '/signup' : '/login'
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -80,7 +80,11 @@ function Auth({ mode }: { mode: 'login' | 'signup' }) {
 
   if (token) return <Navigate to="/setup" replace />
   return <Panel title={label} size="compact">
-    {mockMode && <p>Use a sample email and a password of at least six characters to open the preview.</p>}
+    <nav className="auth-toggle" aria-label="Authentication">
+      <Link to="/login" aria-current={mode === 'login' ? 'page' : undefined}>Log in</Link>
+      <Link to="/signup" aria-current={mode === 'signup' ? 'page' : undefined}>Sign up</Link>
+    </nav>
+    {mockMode && <p>Use a sample email. Preview login is <strong>preview@example.com</strong> with password <strong>preview123</strong>.</p>}
     <form onSubmit={submit}>
       <label>Email<input name="email" type="email" autoComplete="email" required /></label>
       <label>Password<input name="password" type="password" minLength={6}
@@ -88,7 +92,6 @@ function Auth({ mode }: { mode: 'login' | 'signup' }) {
       <Notice error={error} />
       <button disabled={busy}>{busy ? 'Please wait…' : label}</button>
     </form>
-    <p><Link to={otherPath}>{mode === 'login' ? 'Create an account' : 'Already signed up? Log in'}</Link></p>
   </Panel>
 }
 
@@ -106,8 +109,13 @@ function Setup() {
     setBusy(true)
     setError('')
     try {
-      const business = await api.createBusiness({ name, service_area_id: String(form.get('area')) })
-      navigate(`/competitors?business=${business.id}`)
+      const business = await api.createBusiness({
+        name,
+        website: String(form.get('website')).trim() || null,
+        foodpanda_url: String(form.get('foodpanda')).trim() || null,
+        service_area_id: String(form.get('area')),
+      })
+      navigate(`/setup/${business.id}/basket`)
     } catch (error) {
       setError((error as Error).message)
     } finally {
@@ -118,12 +126,14 @@ function Setup() {
   return <Panel title="Business setup">
     <form onSubmit={submit}>
       <label>Business name<input name="name" placeholder={mockMode ? 'Eastern Oven' : undefined} required /></label>
+      <label>Website (optional)<input name="website" type="url" placeholder="https://example.com" /></label>
+      <label>Foodpanda URL (optional)<input name="foodpanda" type="url" placeholder="https://foodpanda.pk/restaurant/…" /></label>
       <label>Service Area<select name="area" required defaultValue="" disabled={!areas}>
         <option value="" disabled>{areas ? 'Choose a Service Area' : 'Loading…'}</option>
         {areas?.map(area => <option key={area.id} value={area.id}>{area.name}</option>)}
       </select></label>
       <Notice error={loadError || error} />
-      <button disabled={busy || !areas?.length}>{busy ? 'Saving…' : 'Find Competitors'}</button>
+      <button disabled={busy || !areas?.length}>{busy ? 'Saving…' : 'Continue to Basket'}</button>
     </form>
   </Panel>
 }
@@ -179,7 +189,7 @@ function CompetitorSet({ id }: { id: number }) {
       {competitors && <p>No Competitors were found.</p>}
       <button disabled={busy} onClick={discover}>{busy ? 'Finding Competitors…' : 'Discover Competitors'}</button>
     </>}
-    <p><Link to="/setup">Back to Business setup</Link></p>
+    <p><Link to={`/setup/${id}/basket`}>Back to Basket prices</Link></p>
   </Panel>
 }
 
@@ -260,12 +270,19 @@ function RunRoute({ brief = false }: { brief?: boolean }) {
   return brief ? <Brief key={id} id={id} /> : <RunProgress key={id} id={id} />
 }
 
+function BasketRoute() {
+  const id = Number(useParams().id)
+  if (!Number.isSafeInteger(id) || id < 1) return <Navigate to="/setup" replace />
+  return <Panel title="Confirm Basket prices"><BasketConfirm key={id} businessId={id} /></Panel>
+}
+
 createRoot(document.getElementById('root')!).render(
   <BrowserRouter><Routes><Route element={<Layout />}>
     <Route path="/login" element={<Auth key="login" mode="login" />} />
     <Route path="/signup" element={<Auth key="signup" mode="signup" />} />
     <Route element={<Guard />}>
       <Route path="/setup" element={<Setup />} />
+      <Route path="/setup/:id/basket" element={<BasketRoute />} />
       <Route path="/competitors" element={<Competitors />} />
       <Route path="/run/:id" element={<RunRoute />} />
       <Route path="/brief/:id" element={<RunRoute brief />} />
