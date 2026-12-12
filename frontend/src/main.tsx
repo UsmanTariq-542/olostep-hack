@@ -7,7 +7,7 @@ import { ChangeLog } from './ChangeLog'
 import { ThemeToggle } from './ThemeToggle'
 import { ManualCompetitorForm } from './ManualCompetitorForm'
 import { restaurantLabel, restaurantUrl } from './foodpanda'
-import type { ActionBrief, CompetitorEntry, ManualCompetitor, RunOut, ServiceArea } from './types'
+import type { ActionBrief, Business, CompetitorEntry, ManualCompetitor, RunOut, ServiceArea } from './types'
 
 function useData<T>(load: () => Promise<T>) {
   const [state, setState] = useState<{ data?: T; error?: string }>({})
@@ -22,6 +22,33 @@ function useData<T>(load: () => Promise<T>) {
   }, [load])
   return state
 }
+
+/** Shows where a long job is: the current stage, a bar (indeterminate when no percentage is known) and the stage list. */
+function StageBar({ stages, active, percent }: { stages: string[]; active: number; percent?: number }) {
+  return <div className="stagebar" role="status" aria-live="polite">
+    <div className="stagebar-head"><strong>{stages[active]}</strong>{percent !== undefined && <span>{Math.round(percent)}%</span>}</div>
+    <div className="stagebar-track" data-indeterminate={percent === undefined || undefined}
+      role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent === undefined ? undefined : Math.round(percent)}>
+      <div className="stagebar-fill" style={percent === undefined ? undefined : { width: `${percent}%` }} />
+    </div>
+    <ol className="stagebar-steps">{stages.map((stage, index) =>
+      <li key={stage} data-state={index < active ? 'done' : index === active ? 'active' : 'todo'}>{stage.replace(/…$/, '')}</li>)}</ol>
+  </div>
+}
+
+function useElapsedStage(running: boolean, startsAtSeconds: number[]) {
+  const [seconds, setSeconds] = useState(0)
+  useEffect(() => {
+    if (!running) { setSeconds(0); return }
+    const started = Date.now()
+    const timer = window.setInterval(() => setSeconds((Date.now() - started) / 1000), 500)
+    return () => window.clearInterval(timer)
+  }, [running])
+  return Math.max(0, startsAtSeconds.filter(start => seconds >= start).length - 1)
+}
+
+const DISCOVERY_STAGES = ['Connecting to Olostep…', 'Reading your menu…', 'Scanning same-tier rivals…']
+const RUN_STAGES = ['Connecting to Olostep…', 'Extracting live menus & reviews…', 'Generating action brief…']
 
 function Panel({ title, size = 'standard', children }: {
   title: string
@@ -47,6 +74,11 @@ function SetupSteps({ current }: { current: number }) {
 function Layout() {
   const token = useSyncExternalStore(session.subscribe, session.get)
   const { data: health } = useData(api.health)
+  const { pathname } = useLocation()
+  // The Owner's newest Business, so the menu can always lead back to it (reloaded on each page change)
+  const loadBusinesses = useCallback(() => (token ? api.businesses() : Promise.resolve([] as Business[])), [token, pathname])
+  const { data: businesses } = useData(loadBusinesses)
+  const business = businesses?.reduce<Business | undefined>((best, item) => (!best || item.id > best.id ? item : best), undefined)
   return <>
     <header><div className="header-inner">
       <Link className="brand" to="/">
@@ -55,6 +87,11 @@ function Layout() {
       </Link>
       {(mockMode || health?.fixtures_mode) && <span className="badge header-fixture">Fixture preview</span>}
       <nav className="header-actions" aria-label="Workspace">
+        {token && business && <>
+          <Link className="nav-link" to={`/competitors?business=${business.id}`}>Competitors</Link>
+          <Link className="nav-link" to={`/business/${business.id}`}>My business</Link>
+          <Link className="nav-link" to={`/setup/${business.id}/basket`}>My prices</Link>
+        </>}
         {token && <button className="secondary" onClick={() => session.set(null)}>Log out</button>}
         <ThemeToggle />
       </nav>
@@ -143,7 +180,7 @@ function Home() {
   return target ? <Navigate to={target} replace /> : <Panel title="Welcome back" size="compact"><p>Loading your workspace…</p></Panel>
 }
 
-function Setup() {
+function Setup({ existing }: { existing?: Business }) {
   const navigate = useNavigate()
   const { data: areas, error: loadError } = useData<ServiceArea[]>(api.areas)
   const [error, setError] = useState('')
@@ -177,12 +214,18 @@ function Setup() {
     setBusy(true)
     setError('')
     try {
-      const business = await api.createBusiness({
+      const data = {
         name,
         website: String(form.get('website')).trim() || null,
         foodpanda_url: String(form.get('foodpanda')).trim() || null,
         service_area_id: String(form.get('area')),
-      })
+      }
+      if (existing) {
+        await api.updateBusiness(existing.id, data)
+        navigate('/')
+        return
+      }
+      const business = await api.createBusiness(data)
       navigate(`/competitors?business=${business.id}`)
     } catch (error) {
       setError((error as Error).message)
@@ -191,27 +234,28 @@ function Setup() {
     }
   }
 
-  return <Panel title="Business setup">
-    <SetupSteps current={0} />
-    {mockMode && <aside className="example-card">
+  return <Panel title={existing ? 'Your business' : 'Business setup'}>
+    {!existing && <SetupSteps current={0} />}
+    {mockMode && !existing && <aside className="example-card">
       <div><strong>Try the Eastern Oven example</strong><p>Review captured prices from a Johar Town restaurant.</p></div>
       <button className="secondary" type="button" onClick={() => void openExample()} disabled={busy}>Use example</button>
     </aside>}
     <form onSubmit={submit}>
       <fieldset><legend>Business details</legend>
-      <label>Business name<input name="name" placeholder={mockMode ? 'Eastern Oven' : undefined} required /></label>
-      <label>Website<input name="website" type="url" placeholder="https://example.com" /></label>
-      <label>Foodpanda URL (recommended)<input name="foodpanda" type="url" placeholder="https://foodpanda.pk/restaurant/…" /></label>
+      <label>Business name<input name="name" defaultValue={existing?.name} placeholder={mockMode ? 'Eastern Oven' : undefined} required /></label>
+      <label>Website<input name="website" type="url" defaultValue={existing?.website ?? ''} placeholder="https://example.com" /></label>
+      <label>Foodpanda URL (recommended)<input name="foodpanda" type="url" defaultValue={existing?.foodpanda_url ?? ''} placeholder="https://foodpanda.pk/restaurant/…" /></label>
       <p className="row-note">Add at least one. We read your own menu prices from it, so you do not type them.</p>
       </fieldset>
       <fieldset><legend>Service Area</legend>
-      <label>Service Area<select name="area" required defaultValue="" disabled={!areas}>
+      <label>Service Area<select key={areas ? 'ready' : 'loading'} name="area" required defaultValue={existing?.service_area_id ?? ''} disabled={!areas}>
         <option value="" disabled>{areas ? 'Choose a Service Area' : 'Loading…'}</option>
         {areas?.map(area => <option key={area.id} value={area.id}>{area.name}</option>)}
       </select></label>
       </fieldset>
       <Notice error={loadError || error} />
-      <button disabled={busy || !areas?.length}>{busy ? 'Saving…' : 'Continue to Basket'}</button>
+      <button disabled={busy || !areas?.length}>{busy ? 'Saving…' : existing ? 'Save changes' : 'Continue to Competitors'}</button>
+      {existing && <p><Link to="/">Back</Link></p>}
     </form>
   </Panel>
 }
@@ -237,13 +281,19 @@ function CompetitorSet({ id }: { id: number }) {
   const [searched, setSearched] = useState(false)
   const [saved, setSaved] = useState(false)
   const included = competitors.filter(item => item.included)
+  const discoveryStage = useElapsedStage(working && busy === 'discover', [0, 4, 14])
 
   useEffect(() => {
     let active = true
+    let discovering = false
     api.competitors(id).then(
-      result => { if (active) setCompetitors(result) },
+      result => {
+        if (!active) return
+        setCompetitors(result)
+        if (!result.length) { discovering = true; void update('discover') } // first visit: propose same-category rivals right away
+      },
       error => { if (active) setError(error.message) },
-    ).finally(() => { if (active) setWorking(false) })
+    ).finally(() => { if (active && !discovering) setWorking(false) })
     return () => { active = false }
   }, [id])
 
@@ -305,10 +355,12 @@ function CompetitorSet({ id }: { id: number }) {
     <SetupSteps current={1} />
     <p className="intro">Choose two to five nearby restaurants to compare with your Business.</p>
     <Notice error={error} />
-    {working && <p role="status" className="state-note">{{
-      load: 'Loading Competitor Set…', discover: 'Finding Competitors…',
-      save: 'Saving Competitor Set…', start: 'Starting Run…',
-    }[busy]}</p>}
+    {working && busy === 'discover'
+      ? <StageBar stages={DISCOVERY_STAGES} active={discoveryStage} />
+      : working && <p role="status" className="state-note">{{
+        load: 'Loading Competitor Set…', discover: 'Finding Competitors…',
+        save: 'Saving Competitor Set…', start: 'Starting Run…',
+      }[busy]}</p>}
     {saved && !working && <p role="status" className="state-note">Competitor Set saved.</p>}
     {searched && !competitors.length && !working && <p className="state-note">No Competitors were found. You can add one below.</p>}
     {!!competitors.length && <>
@@ -318,7 +370,9 @@ function CompetitorSet({ id }: { id: number }) {
           <strong>{competitor.name}</strong>
           {'manual_id' in competitor ? <p className="row-note">Manual Basket · {competitor.prices.length} {competitor.prices.length === 1 ? 'price' : 'prices'}</p> : <>
           {competitor.rating != null && <span className="rating">{competitor.rating.toFixed(1)} / 5{competitor.review_count && ` · ${competitor.review_count} reviews`}</span>}
-          <p className="row-note">{competitor.similarity_reason || 'Added by you from Foodpanda'}</p>
+          {competitor.similarity_reason
+            ? <p className="row-note"><span className="badge threat">Olostep Threat Match</span> {competitor.similarity_reason}</p>
+            : <p className="row-note">Listed on Foodpanda</p>}
           <Source url={competitor.foodpanda_url} />
           </>}
         </div>
@@ -357,7 +411,6 @@ function CompetitorSet({ id }: { id: number }) {
     {mockMode && manual !== undefined && <ManualCompetitorForm key={manual?.manual_id ?? 'new'}
       entry={manual} onSave={saveManual} onCancel={() => setManual(undefined)} />}
     <div className="page-actions">
-      <Link to={`/setup/${id}/basket`}>Edit my prices</Link>
       <div>
         <button className="secondary" disabled={working || manual !== undefined} onClick={() => void update('save')}>Save set</button>
         <button disabled={working || included.length < 2 || manual !== undefined} onClick={() => void update('start')}>Start Run</button>
@@ -391,6 +444,10 @@ function RunProgress({ id }: { id: number }) {
 
   const terminalError = run?.status === 'failed' || run?.status === 'insufficient_data'
   const completed = run?.progress.filter(item => item.status === 'done' || item.status === 'failed').length ?? 0
+  const total = run?.progress.length ?? 0
+  // Stage and percentage come from the Run's real per-competitor status, not from a timer.
+  const runStage = !run || run.status === 'queued' ? 0 : completed < total ? 1 : 2
+  const runPercent = runStage === 0 ? 3 : runStage === 1 ? 5 + 70 * (completed / Math.max(total, 1)) : 85
   const statuses = { pending: 'Waiting', scraping: 'Collecting', done: 'Collected', failed: 'Unavailable' }
   const runLabels = {
     queued: 'Queued', running: 'Collecting and analysing', completed: 'Completed',
@@ -401,11 +458,13 @@ function RunProgress({ id }: { id: number }) {
     {error && <button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry status check</button>}
     {terminalError && <Link to={`/competitors?business=${run.business_id}`}>Back to Competitor Set</Link>}
     <div className="run-summary">
-    <div className="run-caption" role="status">
-      <strong>{error ? 'Status check failed' : run ? runLabels[run.status] : 'Loading Run…'}</strong>
-      {!!run?.progress.length && <span>{completed} of {run.progress.length} checked</span>}
-    </div>
-    {!!run?.progress.length && <progress aria-label="Competitors checked" value={completed} max={run.progress.length} />}
+    {run && !terminalError && !error
+      ? <StageBar stages={RUN_STAGES} active={runStage} percent={runPercent} />
+      : <div className="run-caption" role="status">
+        <strong>{error ? 'Status check failed' : run ? runLabels[run.status] : 'Loading Run…'}</strong>
+        {!!run?.progress.length && <span>{completed} of {run.progress.length} checked</span>}
+      </div>}
+    {!!run?.progress.length && <p className="row-note">{completed} of {run.progress.length} competitors checked</p>}
     </div>
     <ul className="rows">{run?.progress.map(item => <li key={item.name}>
       <div><strong>{item.name}</strong>{item.error && <p className="row-note">{item.error}</p>}</div>
@@ -471,7 +530,6 @@ function Brief({ id }: { id: number }) {
       <Link to={run ? `/competitors?business=${run.business_id}` : '/setup'}>
         {run ? 'Back to Competitor Set' : 'Back to Business setup'}
       </Link>
-      {run && <Link to={`/setup/${run.business_id}/basket`}>Edit my prices</Link>}
       {brief && <button onClick={() => void rerun()} disabled={!run || starting}>{starting ? 'Starting…' : 'Run again'}</button>}
     </div>
   </Panel>
@@ -481,6 +539,17 @@ function RunRoute({ brief = false }: { brief?: boolean }) {
   const id = Number(useParams().id)
   if (!Number.isSafeInteger(id) || id < 1) return <Navigate to="/setup" replace />
   return brief ? <Brief key={id} id={id} /> : <RunProgress key={id} id={id} />
+}
+
+function BusinessEdit() {
+  const id = Number(useParams().id)
+  const load = useCallback(() => api.businesses(), [])
+  const { data, error } = useData(load)
+  if (!Number.isSafeInteger(id) || id < 1) return <Navigate to="/" replace />
+  if (error) return <Panel title="Your business"><Notice error={error} /></Panel>
+  if (!data) return <Panel title="Your business"><p role="status" className="state-note">Loading…</p></Panel>
+  const business = data.find(item => item.id === id)
+  return business ? <Setup key={business.id} existing={business} /> : <Navigate to="/" replace />
 }
 
 function BasketRoute() {
@@ -499,6 +568,7 @@ createRoot(document.getElementById('root')!).render(
     <Route element={<Guard />}>
       <Route path="/setup" element={<Setup />} />
       <Route path="/setup/:id/basket" element={<BasketRoute />} />
+      <Route path="/business/:id" element={<BusinessEdit />} />
       <Route path="/competitors" element={<Competitors />} />
       <Route path="/run/:id" element={<RunRoute />} />
       <Route path="/brief/:id" element={<RunRoute brief />} />

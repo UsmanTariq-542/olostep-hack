@@ -99,6 +99,11 @@ class OlostepClient:
             if link.get("url")
         ]
 
+    async def answer(self, task: str, json_format: dict) -> dict[str, Any]:
+        """Ask Olostep Answers a question and get the result as JSON shaped like `json_format` (empty dict if unusable)."""
+        data = await self._request("POST", "/v1/answers", {"task": task, "json_format": json_format})
+        return _parse_json_object((data.get("result") or {}).get("json_content")) or {}
+
     async def scrape(
         self,
         url: str,

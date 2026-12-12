@@ -54,6 +54,7 @@ export const api = {
   basket: () => request<BasketItem[]>('/basket'),
   businesses: () => request<Business[]>('/businesses'),
   createBusiness: (data: BusinessIn) => request<Business>('/businesses', 'POST', data),
+  updateBusiness: (id: number, data: BusinessIn) => request<Business>(`/businesses/${id}`, 'PUT', data),
   basketPrices: (id: number) => request<BasketPrice[]>(`/businesses/${id}/basket-prices`),
   extractBasket: (id: number) => request<BasketPrice[]>(`/businesses/${id}/own-menu/extract`, 'POST'),
   saveBasket: (id: number, data: BasketPricesIn) => request<BasketPrice[]>(`/businesses/${id}/basket-prices`, 'PUT', data),

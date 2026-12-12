@@ -275,3 +275,31 @@ def test_token_without_expiry_is_rejected(env):
     forged = jwt.encode({"sub": "1"}, secret, "HS256")  # validly signed but never expires
     assert client.get("/me", headers={"Authorization": "Bearer " + forged}).status_code == 401
     assert client.get("/me", headers=h).status_code == 200
+
+
+def test_business_can_be_edited_and_new_foodpanda_link_resets_read_prices(env):
+    client, _, admin = env
+    h = signup(client)
+    bid = make_business(client, h, website="https://eastern.example")["id"]
+    client.put(f"/businesses/{bid}/basket-prices", headers=h, json={"prices": [
+        {"basket_item_id": "fries", "price_pkr": 400, "source": "website"},
+        {"basket_item_id": "wings", "price_pkr": 500, "source": "manual"}]})
+    same = client.put(f"/businesses/{bid}", headers=h, json={"name": "Eastern Oven 2", "website": "https://eastern.example", "service_area_id": "johar-town"})
+    assert same.status_code == 200 and same.json()["name"] == "Eastern Oven 2"
+    assert len(client.get(f"/businesses/{bid}/basket-prices", headers=h).json()) == 2   # link unchanged: prices kept
+    moved = client.put(f"/businesses/{bid}", headers=h, json={"name": "Eastern Oven", "website": "https://eastern.example",
+                                                            "foodpanda_url": EASTERN, "service_area_id": "johar-town"})
+    assert moved.json()["foodpanda_url"] == EASTERN
+    kept = client.get(f"/businesses/{bid}/basket-prices", headers=h).json()
+    assert [(p["basket_item_id"], p["source"]) for p in kept] == [("wings", "manual")]
+
+
+def test_editing_validates_and_is_private_to_the_owner(env):
+    client, _, _ = env
+    h = signup(client)
+    bid = make_business(client, h)["id"]
+    body = {"name": "X", "service_area_id": "johar-town"}
+    assert client.put(f"/businesses/{bid}", headers=h, json={**body, "foodpanda_url": "https://evil.example/restaurant/a/b"}).status_code == 422
+    assert client.put(f"/businesses/{bid}", headers=h, json={**body, "service_area_id": "nowhere"}).status_code == 422
+    other = signup(client, "b@example.com")
+    assert client.put(f"/businesses/{bid}", headers=other, json=body).status_code == 404

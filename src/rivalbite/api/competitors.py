@@ -1,11 +1,15 @@
 """Competitor discovery and the Owner-edited Competitor Set."""
 from __future__ import annotations
 
+from datetime import timedelta
+
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException
 
 from rivalbite.api.deps import current_owner_id, get_db, get_olostep, get_settings
 from rivalbite.api.setup import load_business
+from rivalbite.collect.cache import SnapshotCache, get_or_collect
+from rivalbite.collect.cuisine import infer_cuisine
 from rivalbite.collect.discovery import canonical_restaurant_url, discover_competitors, name_from_url
 from rivalbite.config import Settings
 from rivalbite.models import Competitor, CompetitorSetIn
@@ -31,10 +35,24 @@ async def discover(
     settings: Settings = Depends(get_settings),
 ):
     business = load_business(conn, owner_id, business_id)
+    cuisine = await _cuisine_of(conn, olostep, business, settings)
     try:
-        return await discover_competitors(olostep, business, limit=settings.default_competitors)
+        return await discover_competitors(olostep, business, limit=settings.default_competitors, cuisine=cuisine)
     except OlostepError as exc:
         raise HTTPException(502, str(exc)) from exc
+
+
+async def _cuisine_of(conn, olostep, business, settings) -> str:
+    """The Business's main food category, read from its own Foodpanda menu (cached, so the Run reuses it)."""
+    items = []
+    if business.foodpanda_url:
+        try:
+            stored = await get_or_collect(SnapshotCache(conn), olostep, business.foodpanda_url,
+                                          max_age=timedelta(hours=settings.snapshot_max_age_hours))
+            items = stored.collected.snapshot.menu_items
+        except Exception:  # noqa: BLE001  a failed read only means a less specific search
+            items = []
+    return infer_cuisine(items, business.name)
 
 
 @router.get("/businesses/{business_id}/competitors", response_model=list[Competitor])

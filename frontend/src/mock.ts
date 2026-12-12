@@ -155,7 +155,15 @@ export async function mockFetch(path: string, options: { method: string; headers
   const business = businesses.find(entry => entry.id === businessId)
   const priceKey = `basket-prices.${owner}.${businessId}`
   const confirmed = read<BasketPrice[]>(priceKey) ?? []
-  if (business && path === `/businesses/${business.id}`) return Response.json(business)
+  if (business && path === `/businesses/${business.id}`) {
+    if (options.method === 'PUT') {
+      const input: BusinessIn = JSON.parse(options.body ?? '{}')
+      const updated = { ...input, id: business.id }
+      save(businessKey, businesses.map(entry => entry.id === business.id ? updated : entry))
+      return Response.json(updated)
+    }
+    return Response.json(business)
+  }
   if (business && path === `/businesses/${business.id}/own-menu/extract`) {
     const knownFoodpandaMenu = business.foodpanda_url === eastern.request.url_to_scrape ||
       (!business.foodpanda_url && !business.website && business.service_area_id === 'johar-town' &&

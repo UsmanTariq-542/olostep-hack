@@ -24,6 +24,7 @@ Base URL (local): `http://localhost:8000`. All routes except `/auth/*` and `/hea
 | POST | `/businesses` | `BusinessIn` | `Business` |
 | GET | `/businesses` | | `Business[]` (only the caller's) |
 | GET | `/businesses/{id}` | | `Business` |
+| PUT | `/businesses/{id}` | `BusinessIn` | `Business`. Edits name, links and area (same validation as create). If `foodpanda_url` changes, prices not entered manually are dropped so the next Run re-reads them |
 | POST | `/businesses/{id}/own-menu/extract` | | `BasketPrice[]` (best effort from Foodpanda page or website; unknown prices have `price_pkr: null`) |
 | GET | `/businesses/{id}/basket-prices` | | `BasketPrice[]` |
 | PUT | `/businesses/{id}/basket-prices` | `BasketPricesIn` | `BasketPrice[]`. Replaces the stored set. Partial or empty submissions are accepted; entered prices must be positive integers (422 otherwise). `source` may be `manual` |

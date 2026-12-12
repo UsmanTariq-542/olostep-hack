@@ -50,8 +50,8 @@ def basket(_: int = Depends(current_owner_id)):
     return BASKET
 
 
-@router.post("/businesses", response_model=Business)
-def create_business(body: BusinessIn, owner_id: int = Depends(current_owner_id), conn: psycopg.Connection = Depends(get_db)):
+def _checked(body: BusinessIn) -> tuple[str, str | None, str | None]:
+    """Validated (name, website, foodpanda_url) for creating or editing a Business."""
     if body.service_area_id not in AREAS_BY_ID:
         raise HTTPException(422, "Unknown service area")
     if not body.name.strip():
@@ -64,11 +64,40 @@ def create_business(body: BusinessIn, owner_id: int = Depends(current_owner_id),
     website = (body.website or "").strip() or None
     if website and urlsplit(website).scheme not in {"http", "https"}:
         raise HTTPException(422, "The website must start with http:// or https://")
+    return body.name.strip(), website, foodpanda_url
+
+
+@router.post("/businesses", response_model=Business)
+def create_business(body: BusinessIn, owner_id: int = Depends(current_owner_id), conn: psycopg.Connection = Depends(get_db)):
+    name, website, foodpanda_url = _checked(body)
     row = conn.execute(
         "INSERT INTO businesses (owner_id, name, website, foodpanda_url, service_area_id) "
         f"VALUES (%s, %s, %s, %s, %s) RETURNING {_COLUMNS}",
-        (owner_id, body.name.strip(), website, foodpanda_url, body.service_area_id),
+        (owner_id, name, website, foodpanda_url, body.service_area_id),
     ).fetchone()
+    return Business(id=row[0], name=row[1], website=row[2], foodpanda_url=row[3], service_area_id=row[4])
+
+
+@router.put("/businesses/{business_id}", response_model=Business)
+def update_business(
+    business_id: int, body: BusinessIn,
+    owner_id: int = Depends(current_owner_id), conn: psycopg.Connection = Depends(get_db),
+):
+    """Edit a Business, e.g. add a Foodpanda page after starting with only a website.
+
+    Prices that were read from the old menu are dropped when the Foodpanda link changes, so the next Run reads
+    them again from the new one. Prices the Owner typed in are kept.
+    """
+    current = load_business(conn, owner_id, business_id)
+    name, website, foodpanda_url = _checked(body)
+    with conn.transaction():
+        row = conn.execute(
+            "UPDATE businesses SET name = %s, website = %s, foodpanda_url = %s, service_area_id = %s "
+            f"WHERE id = %s AND owner_id = %s RETURNING {_COLUMNS}",
+            (name, website, foodpanda_url, body.service_area_id, business_id, owner_id),
+        ).fetchone()
+        if foodpanda_url != current.foodpanda_url:
+            conn.execute("DELETE FROM basket_prices WHERE business_id = %s AND source <> 'manual'", (business_id,))
     return Business(id=row[0], name=row[1], website=row[2], foodpanda_url=row[3], service_area_id=row[4])
 
 

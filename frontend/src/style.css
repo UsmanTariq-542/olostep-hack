@@ -470,3 +470,19 @@ blockquote { margin: .75rem 0; padding-left: .875rem; border-left: 3px solid var
 }
 
 .basket-more { margin: 1rem 0; }
+
+.nav-link { font-size: .9375rem; padding: .5rem .75rem; border-radius: .5rem; text-decoration: none; }
+.nav-link:hover { background: var(--accent-tint); }
+
+/* Stage progress: warm terracotta bar with named pipeline stages */
+.stagebar { margin: 1rem 0; padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface-muted); }
+.stagebar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .625rem; }
+.stagebar-track { height: .75rem; overflow: hidden; border-radius: 999px; background: rgba(0, 0, 0, .12); }
+.stagebar-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #c2570c, #f58220); transition: width .6s ease; }
+.stagebar-track[data-indeterminate] .stagebar-fill { width: 40%; animation: stagebar-slide 1.4s ease-in-out infinite; }
+@keyframes stagebar-slide { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
+.stagebar-steps { display: flex; flex-wrap: wrap; gap: .375rem 1rem; margin: .75rem 0 0; padding: 0; list-style: none; font-size: .875rem; color: var(--muted); }
+.stagebar-steps li[data-state='done']::before { content: '✓ '; color: #4ade80; }
+.stagebar-steps li[data-state='active'] { color: inherit; font-weight: 700; }
+.badge.threat { background: rgba(245, 130, 32, .16); color: #c2570c; }
+@media (prefers-reduced-motion: reduce) { .stagebar-track[data-indeterminate] .stagebar-fill { animation: none; margin-left: 0; width: 100%; opacity: .6; } .stagebar-fill { transition: none; } }

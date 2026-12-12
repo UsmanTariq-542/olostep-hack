@@ -23,6 +23,13 @@ class FixturesOlostep:
             elif path.name.endswith((".menu.json", ".reviews.json")):
                 self._pages[normalize_url(capture["request"]["url_to_scrape"])] = capture["response"]
 
+    async def answer(self, task: str, json_format: dict) -> dict:
+        """Offline stand-in for Olostep Answers: the three Johar Town rivals whose captures we have."""
+        rivals = [("Caprinos Johar Town", "caprinos-johar-town", "v70a"), ("Papa Johns Johar Town", "papa-johns-johar-town", "u3bx"),
+                  ("Delish Pizza Bar Johar Town", "delish-pizza-bar-johar-town", "odd7")]
+        return {"competitors": [{"name": n, "foodpanda_url": f"https://www.foodpanda.pk/restaurant/{c}/{s}?srsltid=demo",
+                                 "area": "Johar Town, Lahore", "reason": "Captured example rival."} for n, s, c in rivals]}
+
     async def aclose(self) -> None:
         return None
 
