@@ -20,7 +20,8 @@ class Settings:
     jwt_secret: str = "change-me"
     olostep_api_key: str = ""
     groq_api_key: str = ""
-    groq_model: str = ""
+    groq_model: str = "openai/gpt-oss-120b"  # themes and Action phrasing
+    groq_match_model: str = "openai/gpt-oss-20b"  # simple Basket matching, separate token budget
     fixtures_mode: bool = False
     auth_disabled_demo: bool = False
     snapshot_max_age_hours: float = 6.0
@@ -36,7 +37,8 @@ class Settings:
             jwt_secret=e("JWT_SECRET", "change-me"),
             olostep_api_key=e("OLOSTEP_API_KEY", ""),
             groq_api_key=e("GROQ_API_KEY", ""),
-            groq_model=e("GROQ_MODEL", ""),
+            groq_model=e("GROQ_MODEL") or "openai/gpt-oss-120b",
+            groq_match_model=e("GROQ_MATCH_MODEL") or "openai/gpt-oss-20b",
             fixtures_mode=_flag("FIXTURES_MODE"),
             auth_disabled_demo=_flag("AUTH_DISABLED_DEMO"),
             snapshot_max_age_hours=float(e("SNAPSHOT_MAX_AGE_HOURS", "6")),
