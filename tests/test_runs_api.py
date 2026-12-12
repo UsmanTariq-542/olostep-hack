@@ -105,3 +105,16 @@ def test_stale_runs_are_failed_on_restart(env):  # noqa: F811
     admin.execute("INSERT INTO runs (business_id, status) VALUES (%s, 'running')", (bid,))
     assert mark_stale_runs(admin) == 1
     assert admin.execute("SELECT status FROM runs").fetchone()[0] == "failed"
+
+
+async def test_seed_demo_run_gives_a_ready_brief(env):  # noqa: F811
+    from dataclasses import replace
+
+    from rivalbite.seed import seed_demo, seed_demo_run
+    _, _, admin = env
+    schema = admin.execute("SHOW search_path").fetchone()[0].split(",")[0].strip()
+    bid = await seed_demo(admin, "demo-pass")
+    settings = Settings(jwt_secret=SECRET, database_url=URL + ("&" if "?" in URL else "?") + f"options=-csearch_path%3D{schema}")
+    run_id = await seed_demo_run(admin, replace(settings), bid)
+    assert run_id and admin.execute("SELECT status FROM runs WHERE id = %s", (run_id,)).fetchone()[0] == "completed"
+    assert await seed_demo_run(admin, settings, bid) is None
