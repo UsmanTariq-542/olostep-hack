@@ -1,0 +1,89 @@
+{
+  "request": {
+    "query": "best pizza restaurants in Johar Town Lahore",
+    "limit": 10,
+    "include_domains": [
+      "foodpanda.pk"
+    ]
+  },
+  "status": 200,
+  "response": {
+    "id": "search_381to36f33",
+    "created": 1797064881,
+    "query": "best pizza restaurants in Johar Town Lahore",
+    "object": "search",
+    "metadata": {},
+    "credits_consumed": 15,
+    "storage": {
+      "expires_in": "7d"
+    },
+    "result": {
+      "json_content": null,
+      "json_hosted_url": "https://olostep-storage.s3.us-east-1.amazonaws.com/search_381to36f33.json",
+      "links": [
+        {
+          "url": "https://foodpanda.pk/restaurant/odd7/delish-pizza-bar-johar-town",
+          "title": "DELISH PIZZA BAR - Johar Town menu in Lahore | Food Delivery Lahore",
+          "description": "Hasnat13/05/2026Los pollos thin crust is best. But never try there beef flavor they are terrible\n\nSaud23/04/2026Amazing pizza, the Hawaiian killed it.\nM06/04/2026perfect 👍\nMahnoor16/02/2026tandori chicken is the best\n\nMo23/01/2026My new obsession. Delish and klap have the best pizzas in town!! Just add a little more sauce used for the base but everything else is great and the crust is immaculate\n\nMahnoor24/12/2025Best pizza in town\nTalal14/11/2025Never disappoints.\nAysha29/11/2025rodeo deep is the best pizza . the combination of flavours is otherworldly. 10/10\nHasaan08/11/2025size chota price bht zyada. but taste good\nBilal25/09/2025Amazing thin crust also.best dough here.Just the amount of cheese is a bit less in my opinion.then it would’ve been perfect.there’s never any cheese pull in any of ur pizzas even by mistake\n\nIqoo20/09/2025One of the best in town 😁",
+          "published_at": null
+        },
+        {
+          "url": "https://foodpanda.pk/restaurant/u3bx/papa-johns-johar-town/reviews?srsltid=AU7gw4WXgJae8klMZ6vEYvtAOWQhiI7Q-EE0rtdgqxBQ1hbv3EMCKO2M",
+          "title": "Reviews Papa Johns - Johar Town | foodpanda Pakistan",
+          "description": "- Pizza - Desserts - American - Western Papa Johns - Johar Town Available deals 50, R1 Block, Johar Town, Lahore. Shayan13/11/2026Great... Thank you ayesha13/11/2026amazing 😍 Shayan12/11/2026Pizza was good this time... ... Tandoori chicken pizza is the best Shayan20/10/2026Good Shayan19/10/2026was good came hot, fresh, and good amount of cheese Seher18/10/2026the taste is amazing 🤩 full of topping I love it Daud09/10/2026Good as always. ... Thanks Muhammad10/11/2026fantastic food Ahsan07/11/2026wings were yummy will order again and they will be 20 not 6 😋 Zaheer29/09/2026Good pizza Shayan05/11/2026Great Shayan05/11/2026Nice Shayan02/11/2026Great Mubeen30/10/2026Delivered Hot and Fresh with Fast delivery. Shayan24/10/2026Yesterday's order review... ... namra02/10/2026To good 😊 Hasan29/09/2026Top-Taste Atta28/09/2026Excellent Usman28/09/2026good experience and full taste full and full crispy 😜 good experience namra27/09/2026Good and fresh Shahid25/09/2026great full shahzaib25/09/2026Very fresh and good, please send tissue and ketchup along with orders. Jaffar24/09/2026Good Jaffar24/09/2026Good Waheed18/09/2026100% Recommended. ... Jaffar16/09/2026Good Jaffar15/09/2026Good Jaffar13/09/2026Good Jaffar09/09/2026Ordered yesterday in the morning everything came hot, fresh and good amount of cheese Monday,Sunday00:0007:30 Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday11:0024:00 Tuesday,Wednesday00:0007:45 Thursday,Friday00:0008:00 Saturday00:0007:40",
+          "published_at": "2026-09-08T00:00:00Z"
+        },
+        {
+          "url": "https://foodpanda.pk/restaurant/s0sb/ny-212-johar-town",
+          "title": "NY 212 - Johar Town menu in Lahore | Food Delivery Lahore",
+          "description": "- ### Malai Boti Pizza\nfrom Rs. 750\nTraditional Malai Boti Topped With Onions on a creamy, cheesy base.\n\n- ### Taco Beef\nfrom Rs. 750\nMexican style pizza beef Marinated With, Special Herbs, Spices Topped With Onions, Jalapenos on a cheesy base.\n\n- ### NYPD\nfrom Rs. 750\nHalf & Half. 2 flavors available in one pizza.\n\n- ### NY Special\nfrom Rs. 750\nThe NY Special Pizza Topped With Chicken Sausages, Chicken Fajita, Mushrooms, Olives & NY Special Sauce on a cheesy base.\n\n- ### Kabab Stuffed Crust\nfrom Rs. 1,800\nServes 2-4. Crust stuffed with kabab. Available for medium & large pizzas.\n\n9 M, Johar Town, Lahore\nAhsan20/11/2026Very good pizza\nMusa20/11/2026Ordered Fajita and smoky Malai boti. Both of them were quite nice, although I did like their Fajita better.\nUbaid19/11/2026Nice taste\nFatima16/11/2026acha tha platter aur fresh tha\nMaham14/11/2026the pizza is delicious especially the soft and crunchy crust\nIbtsam13/11/202610/10\nHamza13/11/2026The tests good and fresh make\nDr09/11/2026Very delicious I must say\nAli06/11/2026best actual puzza authentic\nFABIA06/11/2026Best ever\nAhsan06/11/2026Great taste\n\nMusa16/08/2026It was amazing I order deal, bogo signature they are fresh and taste is also amazing, just in their special pizza I think it looks casual in taste, it can be even more better, overall it is fantastic",
+          "published_at": null
+        },
+        {
+          "url": "https://foodpanda.pk/restaurant/xexe/eastern-oven-johar-town?srsltid=AfmBOoqB5RjpXZxxbcxDF8o2jNBzxBsc8_4VO13JDBNi6i9g4XUm7J1E",
+          "title": "Eastern Oven - Johar Town menu in Lahore | Food Delivery Lahore | foodpanda",
+          "description": "Thanks Muhammad02/09/2026Mast tha ❤️ M02/09/2026one and only Afghani classic best in town and value for money plz everyone try only there pizza only pizza Ibrahim02/09/2026really good taste IQra01/09/2026Amazing Mr29/08/2026I dont like much syed21/07/2026they never dissappoint. Zuhaib28/08/2026“Really happy with the quality and service. ... crust order kr lo best Pizza - but chicken ki quantity km thi, ma ny extra 150 pay kiay for chicken but they did not add extra chicken Mamoona22/08/2026excellent as always. ... ❤️ Muhammad23/08/2026Delicious - Regular flavors sy behtr hy Crown crust order kr lo best Pizza - but chicken ki quantity km thi, ma ny extra 150 pay kiay for chicken but they did not add extra chicken Muhammad23/08/2026Delicious - Regular flavors sy behtr hy Crown ... Other wise tasty and yum Areeba12/08/2026So good Muhammad11/08/2026best pizza Alishba10/08/2026amazing 🤩 Ambreen08/08/2026Pizza crust was amazing Monday,Wednesday,Friday,Saturday,Sunday00:0006:40 Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday09:3024:00 Tuesday,Thursday00:0006:30 ... my go to pizza..!! Sidra19/08/2026acha tha bas chicken ko Kam spicy rekhei Adnan17/08/2026yummy fresh Kiran17/08/2026pizza's and pasta's are highly recommended 👌 Talha16/08/2026awesome but topping was little bit less. Raja14/08/2026delicious as ever!!! ... Usman14/08/2026we love Aoun14/08/2026delicious Paras12/08/2026Pizza was so large, i irdered large size but the size was good and pizza was delicious and the price bracket is really good. Keep adding such deals. ... Mian Plaza, Besides Daily deli coImran11/09/2026Everything is good and delicious                     cuick service Hadia09/09/2026no ketchup Ulfat09/09/2026Lasagna pizza is really Good.",
+          "published_at": "2026-07-21T00:00:00Z"
+        },
+        {
+          "url": "https://foodpanda.pk/restaurant/v70a/caprinos-johar-town",
+          "title": "Caprinos - Johar Town menu in Lahore | Food Delivery Lahore",
+          "description": "Main Khokhar Chowk, Block M4 Abdul Haque Rd, Block M Phase 2 Johar Town, Lahore, Punjab 35400, Pakistan\n\nSyed25/05/2026One of the best pizzas ever. Usually local pizza pepperonis are thick cut and chewy, but they were thin and fantastic on this pizza. Will definitely order again\n\nFaiza13/05/2026Taste was amazing! one of the best pizza out there in Pakistan!\n\nSana17/04/2026the best quality food in town ...💗highly recommend\n\nJaveria13/02/2026best pizza\nJaveria13/02/2026the best pizza in lahore",
+          "published_at": null
+        },
+        {
+          "url": "https://foodpanda.pk/chain/cm4ad/papa-johns?srsltid=AfmBOopUkEVdeByFc73rimK_d-qHzF-RypwKjR3Yl7DUk0S5V999exv4",
+          "title": "Papa Johns menu delivery | Order food online | foodpanda",
+          "description": "- Pizza - Desserts - American - Western Papa Johns - Johar Town 50, R1 Block, Johar Town, Lahore. Zaheer29/09/2026Good pizza Shayan24/10/2026Yesterday's order review... ... Tandoori chicken pizza is the best Shayan20/10/2026Good Shayan19/10/2026was good came hot, fresh, and good amount of cheese Seher18/10/2026the taste is amazing 🤩 full of topping I love it Daud09/10/2026Good as always. ... Jaffar16/09/2026Good Jaffar15/09/2026Good Jaffar13/09/2026Good Jaffar09/09/2026Ordered yesterday in the morning everything came hot, fresh and good amount of cheese Hadi31/07/2026fresh and lwk always the best, a lil too expensive tho😓 namra05/09/2026Always favourite Malaika02/09/2026Love it always! ... namra02/10/2026To good 😊 Hasan29/09/2026Top-Taste Atta28/09/2026Excellent Usman28/09/2026good experience and full taste full and full crispy 😜 good experience namra27/09/2026Good and fresh Shahid25/09/2026great full shahzaib25/09/2026Very fresh and good, please send tissue and ketchup along with orders. Jaffar24/09/2026Good Jaffar24/09/2026Good Waheed18/09/2026100% Recommended. ... Jaffar30/08/2026Good namra27/08/2026Always hot and fresh namra27/08/2026Always hot and fresh 👌🏽 Jaffar23/08/2026was good this time. fresh, hot and good amount of cheese namra14/07/2026Hot n fresh 🫶🏼 F19/08/2026everything was so fresh whenever I order especially garlic bread is so fresh and tasty Monday,Tuesday,Wednesday00:0007:45 Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday11:0024:00 Thursday,Friday,Sunday00:0008:00 Saturday00:0007:40",
+          "published_at": "2026-07-14T00:00:00Z"
+        },
+        {
+          "url": "https://foodpanda.pk/restaurant/gllo/royal-taste-pizza-johar-town",
+          "title": "Royal Taste Pizza - Johar Town menu in Lahore | Food Delivery Lahore",
+          "description": "Zaryab09/06/2026overall best❤️ but spicy kam tha\n\nMohammed18/05/2026BEST PIZZA i ordered Royal Creamy Chicken Large With Kebab Stuffed Sides\n\nMuhammad22/04/2026Best pizza in town in this price bss 700",
+          "published_at": null
+        },
+        {
+          "url": "https://foodpanda.pk/city/lahore?lat=31.449980464037395&lng=74.22984059965503",
+          "title": "Food delivery in Lahore from the best restaurants | foodpanda",
+          "description": "Food and groceries delivery from Lahore’s best restaurants and shops Restaurants near you Brim Burgers - Johar Town Rated 4.7 out of five stars, based on 2519 reviews Cuisines Burgers Free Delivery NY 212 - Johar Town Rated 4.7 out of five stars, based on ... Town Rated 4.2 out of five stars, based on 10690 reviews Cuisines Pizza Rs.200 off Rs.200 Free Delivery Burger O'Clock - Johar Town Lahore Rated 4.8 out of five stars, based on 254 reviews Cuisines Fast Food Up to 30% off Free Delivery Substation - ... 4783 reviews Cuisines Pizza Up to 10% off Free Delivery Tim Hortons - Johar Town Rated 4.9 out of five stars, based on 2696 reviews Cuisines Fast Food 20% off selected items Free Delivery Bonbird - Johar Town Rated 4.9 out of five stars, based ... Well, now you can find the best restaurants in Lahore serving at your doorsteps via foodpanda's super-fast online food delivery in Lahore. 10 fantastic restaurants in Lahore to visit before you die! ... Road Rated 4.8 out of five stars, based on 1301 reviews Cuisines Pizza Rs.421 off Rs.421 Free Delivery Broadway Pizza - Johar Town Rated 4.5 out of five stars, based on 16684 reviews Cuisines Pizza Rs.150 off Rs.150 Free Delivery Jalal Sons - EME Rated ... of five stars, based on 25058 reviews Cuisines Healthy Food Up to 30% off Free Delivery Napoli Pizza - EME Rated 4.9 out of five stars, based on 151 reviews Cuisines Pizza Up to 10% off Free Delivery Tabaq - Johar Town Rated 4.6 out ... 11007 reviews Cuisines Fast Food Up to 30% off Free Delivery Burger Lab - Johar Town South Rated 4.7 out of five stars, based on 10409 reviews Cuisines Burgers Rs.381 off Rs.381 Free Delivery Dajaj Mashwi - Johar Town Rated 4.7 out of five stars, ... What's your favourite cuisine in Lahore? Is it the much-famous ' Tawa Chicken' dish'? The soft and spicy kebabs? Or, the tasty and filling Parantha Rolls? Our choice of best restaurants in Lahore offer a wide array of delicacies for you to savour!",
+          "published_at": null
+        },
+        {
+          "url": "https://foodpanda.pk/restaurant/xexe/eastern-oven-johar-town",
+          "title": "Eastern Oven - Johar Town menu in Lahore | Food Delivery Lahore",
+          "description": "Mian Plaza, Besides Daily deli co\nHanu07/06/2026very tasty pizza really like it\nFahad07/06/2026peri peri flavor was delicious 🤤\nM04/06/2026Good taste\nS01/06/2026excellent every single time. zinger is not great...but pizzas are always yummm.\nMaha01/06/2026best option hai cousins Ke Liye best option hai yummy bi hain or sasta bi\nTanveer23/04/2026so yummy 😋 very cheesy and fresh pizza\nMiraal01/06/2026very good, fresh and cheesy pizza... wrna aj kl tau bary bary brands ko b pizza bnana bhool chuka hain... better from many... recommended... moreover zinger sauce was good but not recommended\nWaqar31/05/2026experience was good\nAbdullah30/05/2026Great food for the money. Excellent portion size.\nFawaz28/05/2026Best zinger I ever had 😊\nRoeya28/05/2026reasonable for price. good taste. though could not tell the difference between chicken tikka and fajita.\nAbram27/05/2026Awesome Pizza♥️\nUsman26/05/2026Excellent and economical highly recommeded\nRizwan26/05/2026good.\nSaleh26/05/2026best pizza\nMasooma26/05/2026fajita order kia Tikka bhej dia. boht gusa aya. phr b 5 star de rhe hun\nAsghar23/05/2026nice👍😊\nAsfand23/05/2026outclass. great value for money\nSidra22/05/2026lasagna pizza always yummy,keep up the good quality.\nFakhar21/05/2026nice taste and service\nMuhammad21/05/2026Nice pizza\n\nMuhammad17/05/2026Best Pizza - Soft juicy - Cheese was soft - Filled with chicken pieces - recommend\nHamad17/05/2026all OK but you do 1 mistake you don't give ketchup sachets\nUsman17/05/2026Excellent pizza malai boti for economical price and great taste highly recommended\numer15/05/2026fine\nSaad07/04/2026Good pizzas!",
+          "published_at": null
+        },
+        {
+          "url": "https://www.foodpanda.pk/restaurant/s8rl/broadway-pizza-johar-town-lhr-s8rl/reviews",
+          "title": "Reviews Broadway Pizza, Johar Town-LHR | foodpanda Pakistan",
+          "description": "- Pizza - Fast Food - Pasta - In-Store Price Broadway Pizza, Johar Town-LHR Available deals 15 GCP, Block B, Johar Town, Lahore Muhammad11/12/2026very good Fizzah04/12/2026the mozzarella bread was yummy! everything tasted good 👍 Maliha02/12/2026Best Mansoor30/11/2026good packaging and taste as always. ... Muhammad03/10/2026Order Stuffed one... it's supper nice than some Salam pizza in market Muhammad30/09/2026They are such a nice person. I dont know who ever read my instructions everytime I say them they do all of this. ... I told them that I need garlic powder and they gave me plenty of it. Have a great day Rao28/09/2026pizzas were really good. loved them Khawar24/09/2026very nice taste Naina18/09/2026🫶🏻🎉 Hussain14/09/2026delicous pizza ... kids love it ... better than cheaper local options. syed26/11/2026always great taste ...Classic mama mia Ahtsham22/11/2026Value to money. Ahtsham22/11/2026It’s good. Khawar20/11/2026very fastest delivery and very tasty food 🤤 Khawar18/11/2026very nice taste Ayesha28/08/2026Amazing 🤩 Loved it 😍👏 Hiras07/11/2026NYC.....next level....5 star Khawar05/11/2026nice taste ... syed31/10/2026mamia classic with thin crust loved it...ordered medium size with 2 drinks Mansoor26/10/2026It was alright. Fawad20/10/2026Fresh and nice food thank you Minahil13/10/2026Excellent Hamdan10/10/2026Taste is  8/10 and price 10/10 K30/08/2026amazing experience Muskan04/10/2026food was yummy so on point. freshly prepared ... Hina08/09/2026taste is good and every thing is ok Khawar07/09/2026very nice taste Muhammad05/09/2026roll was nice Qurratul15/08/2026it was so yummy fresh n",
+          "published_at": "2026-08-13T00:00:00Z"
+        }
+      ],
+      "size_exceeded": false,
+      "credits_consumed": 15
+    }
+  }
+}

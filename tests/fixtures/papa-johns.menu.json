@@ -1,0 +1,88 @@
+{
+  "request": {
+    "url_to_scrape": "https://foodpanda.pk/restaurant/u3bx/papa-johns-johar-town",
+    "formats": [
+      "json"
+    ],
+    "llm_extract": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "restaurant": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "string"
+          },
+          "review_count": {
+            "type": "string"
+          },
+          "menu_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string"
+                },
+                "price_pkr": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "deals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "id": "scrape_v45lhk0p4nns",
+    "object": "scrape",
+    "created": 1797064859,
+    "url": "https://foodpanda.pk/restaurant/u3bx/papa-johns-johar-town",
+    "retrieve_id": "v45lhk0p4nns",
+    "from_cache": false,
+    "cache": {
+      "from_cache": false,
+      "cached": null
+    },
+    "result": {
+      "html_content": null,
+      "markdown_content": null,
+      "text_content": null,
+      "json_content": "{\"restaurant\":\"Papa Johns - Johar Town\",\"rating\":\"4.6/5\",\"review_count\":\"10000+\",\"menu_items\":[{\"name\":\"Medium Delicious Deal\",\"description\":\"Enjoy a delicious medium classic pizza with your choice of toppings, the perfect choice for any pizza lover!\",\"size\":\"Medium\",\"price_pkr\":\"799\",\"category\":\"Proweeks\"},{\"name\":\"Small Pizza Deal\",\"description\":\"1 Small Pizza\",\"size\":\"Small\",\"price_pkr\":\"500\",\"category\":\"Proweeks\"},{\"name\":\"BOGO- Medium Pizza\",\"description\":\"Buy One Get One Free Medium Pizza\",\"size\":\"Medium\",\"price_pkr\":\"1900\",\"category\":\"New Customers BOGO\"},{\"name\":\"Good 2 Go\",\"description\":\"Classic Medium pizza with two 350 ml soft drink\",\"size\":\"Medium\",\"price_pkr\":\"1400\",\"category\":\"Exclusive Deals\"},{\"name\":\"Block Buster\",\"description\":\"Classic Large pizza with 1.5 litre soft drink\",\"size\":\"Large\",\"price_pkr\":\"1900\",\"category\":\"Exclusive Deals\"},{\"name\":\"Double Munch\",\"description\":\"Two Small Pizzas\",\"size\":\"Small\",\"price_pkr\":\"900\",\"category\":\"Exclusive Deals\"},{\"name\":\"Still Single\",\"description\":\"Small Pizza and a Small Drink\",\"size\":\"Small\",\"price_pkr\":\"600\",\"category\":\"Exclusive Deals\"},{\"name\":\"Papadias Deal\",\"description\":\"Papadias with choice of drink & dip\",\"size\":null,\"price_pkr\":\"1100\",\"category\":\"Exclusive Deals\"},{\"name\":\"Better 2 Gether\",\"description\":\"Two Classic Medium pizza with 1.5 liter soft drink\",\"size\":\"Medium\",\"price_pkr\":\"2400\",\"category\":\"Exclusive Deals\"},{\"name\":\"Classic Duo\",\"description\":\"Two Large Classic Pizzas and One Large Drink\",\"size\":\"Large\",\"price_pkr\":\"3400\",\"category\":\"Exclusive Deals\"},{\"name\":\"16-Inch Feast\",\"description\":\"Enjoy 16\\\" Pizza with a flavour of your choice with 1.5 Liter drink\",\"size\":\"16-inch\",\"price_pkr\":\"2700\",\"category\":\"Exclusive Deals\"},{\"name\":\"Lit Box\",\"description\":\"Get a small pizza, 4 Chicken Poppers, 1 Dip (your favorite) & a 350ml drink!\",\"size\":\"Small\",\"price_pkr\":\"900\",\"category\":\"Exclusive Deals\"},{\"name\":\"Bundle Deal Large\",\"description\":\"Large Pizza, 1.5 L drink and 4 pcs Cheesy Garlic Bread\",\"size\":\"Large\",\"price_pkr\":\"2300\",\"category\":\"Exclusive Deals\"},{\"name\":\"Bundle Deal Medium\",\"description\":\"Medium Pizza, Two 350 ml drinks and 2 Cheesy Garlic Bread\",\"size\":\"Medium\",\"price_pkr\":\"1600\",\"category\":\"Exclusive Deals\"},{\"name\":\"Kids 6'' Cheese Pizza\",\"description\":\"Cheese & pizza sauce base\",\"size\":\"6-inch\",\"price_pkr\":\"650\",\"category\":\"Kids Meal\"},{\"name\":\"Chicken Poppers & Potato Wedges\",\"description\":\"4 Pieces Chicken Poppers and Potato Wedges, with a choice of dip!\",\"size\":null,\"price_pkr\":\"550\",\"category\":\"Kids Meal\"},{\"name\":\"Tandoori Chicken\",\"description\":\"Spicy chicken, green chillies, green peppers, onions on a tandoori pizza sauce base\",\"size\":null,\"price_pkr\":\"650\",\"category\":\"Classic Pizza\"},{\"name\":\"Spicy Buffalo Ranch\",\"description\":\"Sliced chicken poppers, green peppers, onion, mushrooms, tomatoes, ranch drizzle on a buffalo sauce base\",\"size\":null,\"price_pkr\":\"650\",\"category\":\"Classic Pizza\"},{\"name\":\"Garden Special\",\"description\":\"Green peppers, mushrooms, onions, tomatoes, black olives, italian seasonings on a pizza sauce base\",\"size\":null,\"price_pkr\":\"650\",\"category\":\"Classic Pizza\"},{\"name\":\"Hot Popper Ranch\",\"description\":\"Slices tanAdoori chicken poppers, jalapenos, green peppers, onion, buffalo sauce drizzle on a ranch sauce base with red chili flakes sprinkle on top\",\"size\":null,\"price_pkr\":\"650\",\"category\":\"Classic Pizza\"},{\"name\":\"Chipotle Hot\",\"description\":\"Chipotle Hot\",\"size\":null,\"price_pkr\":\"650\",\"category\":\"Classic Pizza\"},{\"name\":\"Smokey Tikka\",\"description\":\"Tikka topping, onions on Smokey tikka sauce base.\",\"size\":null,\"price_pkr\":\"650\",\"category\":\"Classic Pizza\"},{\"name\":\"Cheese Pizza\",\"description\":\"Cheese & pizza sauce base\",\"size\":null,\"price_pkr\":\"650\",\"category\":\"Classic Pizza\"},{\"name\":\"Malai Boti\",\"description\":\"Malai Boti\",\"size\":null,\"price_pkr\":\"750\",\"category\":\"Premium Flavours\"},{\"name\":\"Creamy Tikka\",\"description\":\"Creamy Tikka\",\"size\":null,\"price_pkr\":\"750\",\"category\":\"Premium Flavours\"},{\"name\":\"Spicy Chicken Ranch\",\"description\":\"Spicy Chicken Ranch\",\"size\":null,\"price_pkr\":\"750\",\"category\":\"Premium Flavours\"},{\"name\":\"Sriracha Fusion\",\"description\":\"Sriracha Fusion Chicken\",\"size\":null,\"price_pkr\":\"750\",\"category\":\"Premium Flavours\"},{\"name\":\"Chicken Supreme\",\"description\":\"A flavorful, fully-loaded pizza topped with tender grilled chicken and a variety of fresh vegetables. Perfect for those who enjoy a hearty, savory pizza with a balanced mix of protein and veggies!\",\"size\":null,\"price_pkr\":\"750\",\"category\":\"Premium Flavours\"},{\"name\":\"Chicken Shawarma\",\"description\":\"A Middle Eastern inspired fusion pizza topped with marinated chicken shawarma, creamy sauces, and fresh veggies. Combines the bold, aromatic flavors of shawarma with the comfort of a cheesy pizza.\",\"size\":null,\"price_pkr\":\"750\",\"category\":\"Premium Flavours\"},{\"name\":\"Fajita Chicken\",\"description\":\"Spicy chicken, jalapenos, Green pepper, corn, onions, Ranch drizzle on a pizza sauce base\",\"size\":null,\"price_pkr\":\"750\",\"category\":\"Premium Flavours\"},{\"name\":\"Chicken BBQ Ranch\",\"description\":\"Grilled chicken, mushrooms, onions, BBQ sauce drizzle on a ranch base\",\"size\":null,\"price_pkr\":\"750\",\"category\":\"Premium Flavours\"},{\"name\":\"Creamy Mughlai\",\"description\":\"Mughlai chicken, onions, green peppers, Creamy white drizzle on hot Mughlai sauce base\",\"size\":null,\"price_pkr\":\"750\",\"category\":\"Premium Flavours\"},{\"name\":\"Peri Peri Chicken\",\"description\":\"Spicy chicken, jalapenos, green peppers, onions on a pizza sauce base with peri peri sprinkle on top\",\"size\":null,\"price_pkr\":\"750\",\"category\":\"Premium Flavours\"},{\"name\":\"Chicken Supreme\",\"description\":\"A loaded mix of Supreme Chicken, Chicken Tikka, Grilled Chicken & Sausage, topped with Cheese, Onion, and Green Pepper for the ultimate meaty bite.\",\"size\":null,\"price_pkr\":\"2000\",\"category\":\"Overloaded Pizza\"},{\"name\":\"Chicken Shawarma\",\"description\":\"Spicy Chicken with Cheese, Onion, Green Pepper, Tomato & Gherkins, finished with a signature Shawarma Sauce drizzle on top.\",\"size\":null,\"price_pkr\":\"2000\",\"category\":\"Overloaded Pizza\"},{\"name\":\"Pepperoni & Jalapeno Ranch\",\"description\":\"Pepperoni & Jalapeno Ranch\",\"size\":null,\"price_pkr\":\"950\",\"category\":\"Signature Pizza\"},{\"name\":\"Pepperoni & Jalapeno\",\"description\":\"Loaded with pepperoni, jalapenos & extra cheese on a pizza sauce base with red chili flakes sprinkle\",\"size\":null,\"price_pkr\":\"950\",\"category\":\"Signature Pizza\"},{\"name\":\"Pepperoni\",\"description\":\"Loaded with Pepperoni & Extra Cheese on Pizza Sauce Base.\",\"size\":null,\"price_pkr\":\"950\",\"category\":\"Signature Pizza\"},{\"name\":\"Combo Platter\",\"description\":\"6 Pieces Poppers, 6 Pieces Wings, Potato Wedges & 2 Dips\",\"size\":null,\"price_pkr\":\"1100\",\"category\":\"Combo Platter\"},{\"name\":\"Plain Fries\",\"description\":\"Plain Fries.\",\"size\":null,\"price_pkr\":\"450\",\"category\":\"Bit On The Side\"},{\"name\":\"Jalapeno Fries\",\"description\":\"Jalapeno Fries.\",\"size\":null,\"price_pkr\":\"450\",\"category\":\"Bit On The Side\"},{\"name\":\"Jalapeno Ranch Fries\",\"description\":\"Fries Jalapeno Ranch\",\"size\":null,\"price_pkr\":\"450\",\"category\":\"Bit On The Side\"},{\"name\":\"Spicy Chicken Rolls\",\"description\":\"6 Pieces of Fresh Dough, Rolled and Baked with Spicy Chicken, Jalapenos, Ranch Sauce & Mozzarella. Comes with one Ranch Sauce Dip!\",\"size\":null,\"price_pkr\":\"600\",\"category\":\"Bit On The Side\"},{\"name\":\"Spicy Chicken Ranch Rolls\",\"description\":\"Chicken Ranch Rolls\",\"size\":null,\"price_pkr\":\"600\",\"category\":\"Bit On The Side\"},{\"name\":\"Cheese Sticks\",\"description\":\"Made from Our Freshly Knead Dough Topped with 100% Mozzarella Cheese. Served with Ranch Sauce Dip or Thai Sweet Chili\",\"size\":null,\"price_pkr\":\"650\",\"category\":\"Bit On The Side\"},{\"name\":\"Loaded Chipotle Ranch Fries\",\"description\":\"Loaded Chipotle Ranch Fries.\",\"size\":null,\"price_pkr\":\"900\",\"category\":\"Bit On The Side\"},{\"name\":\"Loaded Creamy Ranch Fries\",\"description\":\"Loaded Creamy Ranch Fries.\",\"size\":null,\"price_pkr\":\"900\",\"category\":\"Bit On The Side\"},{\"name\":\"Potato Wedges\",\"description\":\"Baked to a Golden Crisp. Served with a Choice of Dip\",\"size\":null,\"price_pkr\":\"450\",\"category\":\"Bit On The Side\"},{\"name\":\"Plain Roasted Chicken Wings\",\"description\":\"Six or ten of our made to order, bone in wings which are oven baked to a golden crisp with choice of dip!\",\"size\":\"6 or 10 pieces\",\"price_pkr\":\"650\",\"category\":\"Oven Baked Chicken\"},{\"name\":\"BBQ Chicken Wings\",\"description\":\"6 or 10 made-to-order, bone-in wings are oven-baked to a golden crisp and coated in BBQ sauce!\",\"size\":\"6 or 10 pieces\",\"price_pkr\":\"650\",\"category\":\"Oven Baked Chicken\"},{\"name\":\"Buffalo Chicken Wings\",\"description\":\"6 or 10 made-to-order, bone-in wings are oven-baked to a golden crisp and coated in Hot Buffalo sauce!\",\"size\":\"6 or 10 pieces\",\"price_pkr\":\"650\",\"category\":\"Oven Baked Chicken\"},{\"name\":\"Chicken Poppers\",\"description\":\"Crispy coated whole chicken breast chunks, served with a choice of dip!\",\"size\":null,\"price_pkr\":\"500\",\"category\":\"Oven Baked Chicken\"},{\"name\":\"Tandoori Chicken Poppers\",\"description\":\"Crispy coated tandoori whole chicken breast chunks.\",\"size\":null,\"price_pkr\":\"550\",\"category\":\"Oven Baked Chicken\"},{\"name\":\"Spicy Pasta\",\"description\":\"Penne Pasta, Creamy Sauce, Spicy Chicken, Jalapenos & Black Olives With White Pepper and Paprika Sprinkles On Top.\",\"size\":null,\"price_pkr\":\"1000\",\"category\":\"Pasta\"},{\"name\":\"Chicken Alfredo\",\"description\":\"Penne Pasta, Alfredo Sauce, Grilled Chicken, Mushrooms With Oregano Sprinkles On Top.\",\"size\":null,\"price_pkr\":\"1000\",\"category\":\"Pasta\"},{\"name\":\"Ranch Sauce\",\"description\":\"Single serving - Combination of creaminess and herbaceousness, plus a long pull of allium (onion and garlic) and a shot of black pepper\",\"size\":\"Single serving\",\"price_pkr\":\"100\",\"category\":\"Dips\"},{\"name\":\"BBQ Sauce\",\"description\":\"Single serving - Includes vinegar, tomato paste, or mayonnaise (or a combination) as a base, as well as liquid smoke, onion powder, spices such as mustard and black pepper, and sweeteners such as sugar\",\"size\":\"Single serving\",\"price_pkr\":\"100\",\"category\":\"Dips\"},{\"name\":\"Three Dips\",\"description\":\"Any three dips of your choice!\",\"size\":\"3 dips\",\"price_pkr\":\"250\",\"category\":\"Dips\"},{\"name\":\"Buffalo Sauce\",\"description\":\"Single serving - Hot sauce, vinegar, Worcestershire sauce and butter. That butter smooths out all the flavors and creates the rich flavors\",\"size\":\"Single serving\",\"price_pkr\":\"100\",\"category\":\"Dips\"},{\"name\":\"Sriracha Mayo\",\"description\":\"Blended with mayonnaise and mustard, seasoned with salt, sugar and vinegar oil.\",\"size\":null,\"price_pkr\":\"100\",\"category\":\"Dips\"},{\"name\":\"Thai Sweet Chili\",\"description\":\"Features tomato puree, garlic powder, and aromatic spices for an authentic taste\",\"size\":null,\"price_pkr\":\"100\",\"category\":\"Dips\"},{\"name\":\"Peri Peri Sauce\",\"description\":\"Peri Peri Sauce.\",\"size\":null,\"price_pkr\":\"100\",\"category\":\"Dips\"},{\"name\":\"Churros\",\"description\":\"Crispy, golden-fried pastries dusted with cinnamon sugar, offering a perfect balance of crunch on the outside and softness within.\",\"size\":null,\"price_pkr\":\"600\",\"category\":\"Desserts\"},{\"name\":\"Banana Hazelnut Chocolate Rolls\",\"description\":\"6 Pieces - Ultimate combination of banana, crunchy hazelnut, and chocolate in a roll\",\"size\":\"6 pieces\",\"price_pkr\":\"400\",\"category\":\"Desserts\"},{\"name\":\"Choco Lava Cake\",\"description\":\"Choco Lava Cake.\",\"size\":null,\"price_pkr\":\"400\",\"category\":\"Desserts\"},{\"name\":\"PEPSI 345 ML\",\"description\":\"What you need to celebrate good moments!\",\"size\":\"345 ml\",\"price_pkr\":\"130\",\"category\":\"Quench Your Thirst\"},{\"name\":\"7UP 345 ML\",\"description\":\"Fill your stomachs with cold and frizzy beverages!\",\"size\":\"345 ml\",\"price_pkr\":\"130\",\"category\":\"Quench Your Thirst\"},{\"name\":\"AQUAFINA WATER 500 ML\",\"description\":\"A sizzling cold beverage to quench your thirst.\",\"size\":\"500 ml\",\"price_pkr\":\"60\",\"category\":\"Quench Your Thirst\"},{\"name\":\"MIRINDA 345 ML\",\"description\":\"No food is complete without something to gulp!\",\"size\":\"345 ml\",\"price_pkr\":\"130\",\"category\":\"Quench Your Thirst\"},{\"name\":\"7UP FREE 345 ML\",\"description\":\"Beat the heat with cold drinks.\",\"size\":\"345 ml\",\"price_pkr\":\"130\",\"category\":\"Quench Your Thirst\"},{\"name\":\"AQUAFINA WATER 1.5 LTR\",\"description\":\"A sizzling cold beverage to quench your thirst.\",\"size\":\"1.5 ltr\",\"price_pkr\":\"100\",\"category\":\"Quench Your Thirst\"},{\"name\":\"7UP 1.5 LTR\",\"description\":\"Flavored drink to make you happy!\",\"size\":\"1.5 ltr\",\"price_pkr\":\"260\",\"category\":\"Quench Your Thirst\"},{\"name\":\"MIRINDA 1.5 LTR\",\"description\":\"The drink that brings out the fun YOU!\",\"size\":\"1.5 ltr\",\"price_pkr\":\"260\",\"category\":\"Quench Your Thirst\"},{\"name\":\"PEPSI 1.5 LTR\",\"description\":\"The sip you need to stay happy and fresh!\",\"size\":\"1.5 ltr\",\"price_pkr\":\"260\",\"category\":\"Quench Your Thirst\"},{\"name\":\"PEPSI Free 345 ML\",\"description\":\"Beat the heat with cold drinks.\",\"size\":\"345 ml\",\"price_pkr\":\"130\",\"category\":\"Quench Your Thirst\"},{\"name\":\"MANGO SLICE JUICE 200ML\",\"description\":\"Pulpy.\",\"size\":\"200 ml\",\"price_pkr\":\"60\",\"category\":\"Quench Your Thirst\"},{\"name\":\"MOUNTAIN DEW 345 ML\",\"description\":\"345 ML Drink\",\"size\":\"345 ml\",\"price_pkr\":\"130\",\"category\":\"Quench Your Thirst\"},{\"name\":\"MOUNTAIN DEW 1.5 LTR\",\"description\":\"1.5 LTR Drink\",\"size\":\"1.5 ltr\",\"price_pkr\":\"260\",\"category\":\"Quench Your Thirst\"}],\"deals\":[\"App-only deals: Download the app to unlock more discounts\",\"Rs. 150 off — Valid for selected items. Auto applied\"]}",
+      "html_hosted_url": null,
+      "markdown_hosted_url": null,
+      "text_hosted_url": null,
+      "json_hosted_url": "https://olostep-storage.s3.us-east-1.amazonaws.com/json_v45lhk0p4nns.json",
+      "links_on_page": [],
+      "network_calls": null,
+      "screenshot_hosted_url": null,
+      "image_queued": null,
+      "page_metadata": {
+        "status_code": 200
+      },
+      "size_exceeded": false,
+      "file_hosted_url": null
+    },
+    "credits_consumed": 10,
+    "metadata": {},
+    "cost_usd": null
+  }
+}

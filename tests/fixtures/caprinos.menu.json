@@ -1,0 +1,88 @@
+{
+  "request": {
+    "url_to_scrape": "https://foodpanda.pk/restaurant/v70a/caprinos-johar-town",
+    "formats": [
+      "json"
+    ],
+    "llm_extract": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "restaurant": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "string"
+          },
+          "review_count": {
+            "type": "string"
+          },
+          "menu_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string"
+                },
+                "price_pkr": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "deals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "id": "scrape_enhbb7ykxjvl",
+    "object": "scrape",
+    "created": 1797065092,
+    "url": "https://foodpanda.pk/restaurant/v70a/caprinos-johar-town",
+    "retrieve_id": "enhbb7ykxjvl",
+    "from_cache": false,
+    "cache": {
+      "from_cache": false,
+      "cached": null
+    },
+    "result": {
+      "html_content": null,
+      "markdown_content": null,
+      "text_content": null,
+      "json_content": "{\"restaurant\":\"Caprinos - Johar Town\",\"rating\":\"4.7/5\",\"review_count\":\"500+\",\"menu_items\":[{\"name\":\"BBQ Wings\",\"description\":null,\"size\":\"6 Pcs\",\"price_pkr\":\"595\",\"category\":\"Sides\"},{\"name\":\"Nuggets\",\"description\":null,\"size\":\"6 Pcs\",\"price_pkr\":\"495\",\"category\":\"Sides\"},{\"name\":\"Cheesy Bread\",\"description\":null,\"size\":\"4 Pcs\",\"price_pkr\":\"395\",\"category\":\"Sides\"},{\"name\":\"Chicken Strips\",\"description\":null,\"size\":null,\"price_pkr\":\"595\",\"category\":\"Sides\"},{\"name\":\"Garlic Bread\",\"description\":null,\"size\":null,\"price_pkr\":\"295\",\"category\":\"Sides\"},{\"name\":\"Garlic Pizza Bread\",\"description\":null,\"size\":null,\"price_pkr\":\"545\",\"category\":\"Sides\"},{\"name\":\"Spicy Mughlai Boti\",\"description\":\"Cheesy Mayo Base, Mughlai Chicken, Onion, Green Chilli & Caprinos Special Drizzle\",\"size\":null,\"price_pkr\":\"548.25\",\"category\":\"Original Flavours\"},{\"name\":\"Creamy Fajita\",\"description\":\"Pizza sauce, Fajita Chicken, green capsicum\",\"size\":null,\"price_pkr\":\"548.25\",\"category\":\"Original Flavours\"},{\"name\":\"Meat Lovers\",\"description\":\"Pizza Sauce Base, Tandoori Chicken, Beef, Mushroom, Onion & Chipotle Drizzle\",\"size\":null,\"price_pkr\":\"548.25\",\"category\":\"Original Flavours\"},{\"name\":\"Chipotle Legend\",\"description\":\"Garlic Butter Base, Onion, Sweetcorn, Fajita Chicken, Green Pepper and Chipotle Drizzle\",\"size\":null,\"price_pkr\":\"548.25\",\"category\":\"Original Flavours\"},{\"name\":\"Peri Peri Kick\",\"description\":\"Pizza Sauce Base, Peri Chicken, Onion, Jalapenos, Green Pepper & Peri Drizzle\",\"size\":null,\"price_pkr\":\"548.25\",\"category\":\"Original Flavours\"},{\"name\":\"Tandoori Delight\",\"description\":\"Pizza Sauce Base, Onion, Sweetcorn, Tandoori Chicken, Green Peppers & Special Drizzle Sauce\",\"size\":null,\"price_pkr\":\"548.25\",\"category\":\"Original Flavours\"},{\"name\":\"Margherita\",\"description\":\"Pizza Sauce Base & Cheese\",\"size\":null,\"price_pkr\":\"548.25\",\"category\":\"Original Flavours\"},{\"name\":\"Chicken Tikka\",\"description\":\"Pizza sauce, chicken tikka boti, onion & cheese\",\"size\":null,\"price_pkr\":\"548.25\",\"category\":\"Original Flavours\"},{\"name\":\"Chicken Fajita\",\"description\":\"Pizza sauce, Fajita Chicken, green capsicum\",\"size\":null,\"price_pkr\":\"548.25\",\"category\":\"Original Flavours\"},{\"name\":\"Pepperoni Deluxe\",\"description\":\"Pizza Sauce Base, Onion, Mushroom, Sweetcorn, Fresh Tomatoes, Jalapenos & Green Peppers\",\"size\":null,\"price_pkr\":\"633.25\",\"category\":\"Signature Flavours\"},{\"name\":\"Mexican Hot\",\"description\":\"Pizza Sauce Base, Onion, Beef Pepperoni, Beef, Jalapenos & Green Pepper\",\"size\":null,\"price_pkr\":\"633.25\",\"category\":\"Signature Flavours\"},{\"name\":\"Asian Classic Mix\",\"description\":\"Pizza Sauce Base, Onion, Kebab, Sweetcorn, Tandoori Chicken, Green Chilli & Green Peppers\",\"size\":null,\"price_pkr\":\"633.25\",\"category\":\"Signature Flavours\"},{\"name\":\"BBQ Sizzler\",\"description\":\"BBQ Base, Onion, Chicken Sausage, Tandoori Chicken, Green Pepper & BBQ Drizzle\",\"size\":null,\"price_pkr\":\"633.25\",\"category\":\"Signature Flavours\"},{\"name\":\"Vegetarian Supreme\",\"description\":\"Pizza Sauce Base, Onion, Mushroom, Sweetcorn, Fresh Tomatoes, Jalapenos & Green Peppers\",\"size\":null,\"price_pkr\":\"548.25\",\"category\":\"Signature Flavours\"},{\"name\":\"Malai Boti\",\"description\":\"Cheesy mayo base, malai boti, cheese & red jalapenos\",\"size\":null,\"price_pkr\":\"633.25\",\"category\":\"Signature Flavours\"},{\"name\":\"Caps Beef Supreme\",\"description\":\"Pizza made with pizza sauce base and topped with beef pepperoni, tandoori chicken, mughlai chicken, chicken sausages, mushrooms, onions, and olives\",\"size\":null,\"price_pkr\":\"633.25\",\"category\":\"Signature Flavours\"},{\"name\":\"Caps Chicken Supreme\",\"description\":\"Pizza made with pizza sauce base and topped with chicken pepperoni, tandoori chicken, mughlai chicken, chicken sausages, mushrooms, onions, and olives\",\"size\":null,\"price_pkr\":\"633.25\",\"category\":\"Signature Flavours\"},{\"name\":\"Caprinos Classic\",\"description\":\"Chicken Balls Crust with Garlic Butter Base, Onion, Tandoori Chicken, Peri Chicken, Jalapenos & Caprinos Special Drizzle\",\"size\":null,\"price_pkr\":\"1568.25\",\"category\":\"Premium Flavours\"},{\"name\":\"Kabab Special\",\"description\":\"Kebab crust with Cheesy Mayo Base, Onion, Kebab, Fajita Chicken, Black Olives & Garlic & Herb Drizzle\",\"size\":null,\"price_pkr\":\"1568.25\",\"category\":\"Premium Flavours\"},{\"name\":\"Classic American\",\"description\":\"110 grams beef patty cheese slice onions pickles American sauce and biroche bun\",\"size\":null,\"price_pkr\":\"675.75\",\"category\":\"Beef Smash Burgers\"},{\"name\":\"Mushroom Melt\",\"description\":\"110 G Beef Patty, Yellow Cheese Slice, Mushrooms, Mushroom Sauce & Brioche Bun\",\"size\":null,\"price_pkr\":\"760.75\",\"category\":\"Beef Smash Burgers\"},{\"name\":\"Comeback Beef Burger\",\"description\":\"110 grams beef patty cheese slice beef mortadella comeback sauce and biroche bun\",\"size\":null,\"price_pkr\":\"760.75\",\"category\":\"Beef Smash Burgers\"},{\"name\":\"Monster Burger\",\"description\":\"4 beef patties 110 gm each 2 cheese slice beef mortadella lettuce comeback sauce biroche bun\",\"size\":null,\"price_pkr\":\"1610.75\",\"category\":\"Beef Smash Burgers\"},{\"name\":\"Mexican\",\"description\":\"Lettuce, fries, strips, onion, jalapeno, mexican sauce\",\"size\":\"Standard Size\",\"price_pkr\":\"590.75\",\"category\":\"Wraps - Standard Size\"},{\"name\":\"BBQ Special\",\"description\":\"BBQ Sauce, Lettuce, Tomatoes, Green Pepper & Chicken Strips\",\"size\":\"Standard Size\",\"price_pkr\":\"590.75\",\"category\":\"Wraps - Standard Size\"},{\"name\":\"Peri Peri\",\"description\":\"Peri Peri Sauce, Lettuce, Tomatoes, Green Pepper & Chicken Strips\",\"size\":\"Standard Size\",\"price_pkr\":\"590.75\",\"category\":\"Wraps - Standard Size\"},{\"name\":\"Garlic Mayo\",\"description\":\"Garlic Mayo Sauce, Lettuce, Tomatoes, Green Pepper & Chicken Strips\",\"size\":\"Standard Size\",\"price_pkr\":\"590.75\",\"category\":\"Wraps - Standard Size\"},{\"name\":\"Plain Fries\",\"description\":\"Golden crispy fries seasoned with sea salt and served piping hot. A perfect side dish or light snack for any meal!\",\"size\":null,\"price_pkr\":\"295\",\"category\":\"Fries\"},{\"name\":\"Potato Wedges\",\"description\":\"Golden crispy potato wedges seasoned with aromatic spices and served piping hot. A perfect side dish with a satisfying crunch and fluffy interior!\",\"size\":null,\"price_pkr\":\"395\",\"category\":\"Fries\"},{\"name\":\"Garlic Mayo Fries\",\"description\":\"Crispy golden fries tossed in creamy garlic mayo sauce with a hint of seasoning. A perfect side dish with an irresistible savory flavor.\",\"size\":null,\"price_pkr\":\"395\",\"category\":\"Fries\"},{\"name\":\"Loaded Fries (Chicken)\",\"description\":\"Fries, Chicken Strips, Mozzarella Cheese, Red Jalapeños, Garlic Powder, Salt, BBQ Sauce, and Comeback Sauce\",\"size\":null,\"price_pkr\":\"695\",\"category\":\"Loaded Fries\"},{\"name\":\"Lava Cake\",\"description\":\"Milk chocolate cake with a molten\",\"size\":null,\"price_pkr\":\"395\",\"category\":\"Desserts\"},{\"name\":\"Chocolate Pizza\",\"description\":null,\"size\":null,\"price_pkr\":\"395\",\"category\":\"Desserts\"},{\"name\":\"Blue Breeze\",\"description\":null,\"size\":null,\"price_pkr\":\"345\",\"category\":\"Refreshing Chillers\"},{\"name\":\"Mint Margarita\",\"description\":null,\"size\":null,\"price_pkr\":\"345\",\"category\":\"Refreshing Chillers\"},{\"name\":\"Peachy Passion\",\"description\":null,\"size\":null,\"price_pkr\":\"345\",\"category\":\"Refreshing Chillers\"},{\"name\":\"Fresh Lemonade\",\"description\":null,\"size\":null,\"price_pkr\":\"345\",\"category\":\"Refreshing Chillers\"},{\"name\":\"Oreo\",\"description\":null,\"size\":null,\"price_pkr\":\"695\",\"category\":\"Milk Shakes\"},{\"name\":\"Lotus\",\"description\":null,\"size\":null,\"price_pkr\":\"695\",\"category\":\"Milk Shakes\"},{\"name\":\"Vanilla\",\"description\":null,\"size\":null,\"price_pkr\":\"695\",\"category\":\"Milk Shakes\"},{\"name\":\"Chocolate\",\"description\":null,\"size\":null,\"price_pkr\":\"695\",\"category\":\"Milk Shakes\"},{\"name\":\"Soft Drink 345ml\",\"description\":null,\"size\":\"345ml\",\"price_pkr\":\"145\",\"category\":\"Beverages\"},{\"name\":\"Soft Drink 1.5 Litre\",\"description\":null,\"size\":\"1.5 Litre\",\"price_pkr\":\"285\",\"category\":\"Beverages\"},{\"name\":\"Small Water\",\"description\":null,\"size\":\"Small\",\"price_pkr\":\"95\",\"category\":\"Beverages\"},{\"name\":\"Caprinos Special\",\"description\":null,\"size\":null,\"price_pkr\":\"95\",\"category\":\"Dips\"},{\"name\":\"Garlic & Herb\",\"description\":null,\"size\":null,\"price_pkr\":\"95\",\"category\":\"Dips\"},{\"name\":\"Dynamite\",\"description\":null,\"size\":null,\"price_pkr\":\"95\",\"category\":\"Dips\"},{\"name\":\"Peri Mayo\",\"description\":null,\"size\":null,\"price_pkr\":\"95\",\"category\":\"Dips\"},{\"name\":\"BBQ Sauce\",\"description\":null,\"size\":null,\"price_pkr\":\"95\",\"category\":\"Dips\"},{\"name\":\"Garlic Mayo Dip\",\"description\":null,\"size\":null,\"price_pkr\":\"95\",\"category\":\"Dips\"}],\"deals\":[\"App-only deals: Download the app to unlock more discounts\",\"15% off selected items; auto applied\",\"Deal 1 from Rs. 1,212: 1 Medium Pizza & 1 Small Pizza\",\"Deal 2 from Rs. 1,912: 1 Large Pizza & 1 Medium Pizza\",\"Pro Deal from Rs. 495: Get one delicious small pizza as part of this exclusive Foodpanda deal. Perfect for a quick meal or snack!\",\"Pro Deal 2 from Rs. 995: One medium pizza freshly prepared with premium cheese!\",\"Pro Deal 3 from Rs. 1,495: One large pizza loaded with your favorite toppings crafted to perfection and ready to satisfy your cravings!\",\"Pepsi Deal Rs. 595: Enjoy a delicious wrap paired with a refreshing 345ml beverage. A perfect combo meal designed for your convenience and satisfaction!\",\"Go Solo Deal from Rs. 595: 1 Small Pizza & 1 Regular 345ml Soft Drink\",\"Sharing Deal from Rs. 1,295: 1 Medium Pizza & 2 Regular 345ml Drinks\",\"Gathering Deal from Rs. 1,695: 1 Large Pizza & 1.5 Litre Soft Drink\",\"Extreme Deal from Rs. 2,495: 1 XLarge Pizza & 1.5 Litre drink\",\"Small Deal from Rs. 995: 2 Small Pizzas\",\"Medium Deal from Rs. 2,195: 2 Medium Pizzas\",\"Large Deal from Rs. 3,195: 2 Large Pizzas\",\"Homies Deal from Rs. 1,195: 1 Small Pizza, 1 Wrap & 1 Regular 345ml Soft Drink\",\"Saver Deal from Rs. 1,595: 1 Medium Pizza, 3 Pcs Chicken Strips, 2 345ml Regular Drinks\",\"Family Deal from Rs. 1,995: 1 Large Pizza, 4 Pcs Cheesy Bread, 2 Dips & 1.5 Litre Soft Drink\",\"House Party Deal from Rs. 4,995: 2 Large Pizzas, 4 Wraps and 1.5 Litre Drink\"]}",
+      "html_hosted_url": null,
+      "markdown_hosted_url": null,
+      "text_hosted_url": null,
+      "json_hosted_url": "https://olostep-storage.s3.us-east-1.amazonaws.com/json_enhbb7ykxjvl.json",
+      "links_on_page": [],
+      "network_calls": null,
+      "screenshot_hosted_url": null,
+      "image_queued": null,
+      "page_metadata": {
+        "status_code": 200
+      },
+      "size_exceeded": false,
+      "file_hosted_url": null
+    },
+    "credits_consumed": 10,
+    "metadata": {},
+    "cost_usd": null
+  }
+}

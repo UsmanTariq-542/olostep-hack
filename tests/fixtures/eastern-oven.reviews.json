@@ -1,0 +1,70 @@
+{
+  "request": {
+    "url_to_scrape": "https://foodpanda.pk/restaurant/xexe/eastern-oven-johar-town/reviews",
+    "formats": [
+      "json"
+    ],
+    "llm_extract": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "overall_rating": {
+            "type": "string"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rating": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "id": "scrape_maq3968tupya",
+    "object": "scrape",
+    "created": 1797064744,
+    "url": "https://foodpanda.pk/restaurant/xexe/eastern-oven-johar-town/reviews",
+    "retrieve_id": "maq3968tupya",
+    "from_cache": false,
+    "cache": {
+      "from_cache": false,
+      "cached": null
+    },
+    "result": {
+      "html_content": null,
+      "markdown_content": null,
+      "text_content": null,
+      "json_content": "{\"overall_rating\":\"4.8/5\",\"reviews\":[{\"rating\":null,\"date\":\"11/12/2026\",\"text\":\"pizza was good - fresh, cheesy, and full of flavour!\"},{\"rating\":null,\"date\":\"08/12/2026\",\"text\":\"nice\"},{\"rating\":null,\"date\":\"08/12/2026\",\"text\":\"good teste\"},{\"rating\":null,\"date\":\"08/12/2026\",\"text\":\"good teste yummy 🤤😋\"},{\"rating\":null,\"date\":\"07/12/2026\",\"text\":\"Recommended\"},{\"rating\":null,\"date\":\"07/12/2026\",\"text\":\"Very delicious taste and good quality\"},{\"rating\":null,\"date\":\"07/12/2026\",\"text\":\"🫀🔥\"},{\"rating\":null,\"date\":\"06/12/2026\",\"text\":\"Recommended\"},{\"rating\":null,\"date\":\"06/12/2026\",\"text\":\"good value to money\"},{\"rating\":null,\"date\":\"05/12/2026\",\"text\":\"peri peri pizza is really good 👍\"},{\"rating\":null,\"date\":\"05/12/2026\",\"text\":\"best pizza 🍕\"},{\"rating\":null,\"date\":\"06/12/2026\",\"text\":\"Pizza was absolutely delicious! So cheesy, generously loaded, and served piping hot. Loved it! ❤️\"},{\"rating\":null,\"date\":\"18/09/2026\",\"text\":\"Delicious 😋🤤🤤🤤🤤 this was my first time\"},{\"rating\":null,\"date\":\"29/11/2026\",\"text\":\"nice taste\"},{\"rating\":null,\"date\":\"29/11/2026\",\"text\":\"MashaAllah\"},{\"rating\":null,\"date\":\"28/11/2026\",\"text\":\"very very very very very nice 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"},{\"rating\":null,\"date\":\"28/11/2026\",\"text\":\"amazing taste\"},{\"rating\":null,\"date\":\"09/09/2026\",\"text\":\"Lasagna pizza is really Good. won't say the same about wings though.\"},{\"rating\":null,\"date\":\"23/11/2026\",\"text\":\"excellent as always\"},{\"rating\":null,\"date\":\"22/11/2026\",\"text\":\"One of my favourite pizza place.. Loved it!!\"},{\"rating\":null,\"date\":\"23/11/2026\",\"text\":\"Behtreeen. Value to money. Highly recommended\"},{\"rating\":null,\"date\":\"22/11/2026\",\"text\":\"Alhumdulilah my kids eat it n enjoyed it mashaALLAH boht acha pizza tha highly recommended ALLAH barkat day ameen\"},{\"rating\":null,\"date\":\"21/11/2026\",\"text\":\"its too good\"},{\"rating\":null,\"date\":\"21/11/2026\",\"text\":\"delicious\"},{\"rating\":null,\"date\":\"19/11/2026\",\"text\":\"good 👍\"},{\"rating\":null,\"date\":\"19/11/2026\",\"text\":\"It was good\"},{\"rating\":null,\"date\":\"19/11/2026\",\"text\":\"Bestttt\"},{\"rating\":null,\"date\":\"14/11/2026\",\"text\":\"kindly add the tissues\"},{\"rating\":null,\"date\":\"13/11/2026\",\"text\":\"v Good\"}]}",
+      "html_hosted_url": null,
+      "markdown_hosted_url": null,
+      "text_hosted_url": null,
+      "json_hosted_url": "https://olostep-storage.s3.us-east-1.amazonaws.com/json_maq3968tupya.json",
+      "links_on_page": [],
+      "network_calls": null,
+      "screenshot_hosted_url": null,
+      "image_queued": null,
+      "page_metadata": {
+        "status_code": 200
+      },
+      "size_exceeded": false,
+      "file_hosted_url": null
+    },
+    "credits_consumed": 10,
+    "metadata": {},
+    "cost_usd": null
+  }
+}

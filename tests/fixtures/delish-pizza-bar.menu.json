@@ -1,0 +1,88 @@
+{
+  "request": {
+    "url_to_scrape": "https://foodpanda.pk/restaurant/odd7/delish-pizza-bar-johar-town",
+    "formats": [
+      "json"
+    ],
+    "llm_extract": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "restaurant": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "string"
+          },
+          "review_count": {
+            "type": "string"
+          },
+          "menu_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string"
+                },
+                "price_pkr": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "deals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "id": "scrape_pk5v0k0n83fj",
+    "object": "scrape",
+    "created": 1797064803,
+    "url": "https://foodpanda.pk/restaurant/odd7/delish-pizza-bar-johar-town",
+    "retrieve_id": "pk5v0k0n83fj",
+    "from_cache": false,
+    "cache": {
+      "from_cache": false,
+      "cached": null
+    },
+    "result": {
+      "html_content": null,
+      "markdown_content": null,
+      "text_content": null,
+      "json_content": "{\"restaurant\":\"DELISH PIZZA BAR - Johar Town\",\"rating\":\"4.6/5\",\"review_count\":\"500+\",\"menu_items\":[{\"name\":\"Cheese And Jalapeno Bread\",\"description\":null,\"size\":\"Single serving; 1-2 person serving\",\"price_pkr\":\"Rs. 299\",\"category\":\"Starters\"},{\"name\":\"BBQ Wings\",\"description\":\"Baked\",\"size\":null,\"price_pkr\":\"Rs. 599\",\"category\":\"Starters\"},{\"name\":\"Los Pollos\",\"description\":\"Base of fresh Marinara sauce, topped with Spicy chicken, Sausages, Green chilli, Capsicums, onion and mozzarella cheese.\",\"size\":null,\"price_pkr\":\"from Rs. 649\",\"category\":\"Classic Toppings\"},{\"name\":\"Buffalo Chicken\",\"description\":\"Based on tomato sauce topped with buffalo chicken, onions, bell peppers, buffalo sauce, spring onions, parmesan & mozzarella\",\"size\":null,\"price_pkr\":\"from Rs. 649\",\"category\":\"Classic Toppings\"},{\"name\":\"The Hawaiian\",\"description\":\"Based on fresh tomato sauce topped with grilled chicken, pineapples, sweet corns, jalapenos & mozzarella cheese!\",\"size\":null,\"price_pkr\":\"from Rs. 649\",\"category\":\"Classic Toppings\"},{\"name\":\"Sicilian Chicken\",\"description\":\"Based on fresh tomato sauce topped with grilled chicken, mushrooms, black olives, jalapenos, onions, bell peppers & mozzarella cheese!\",\"size\":null,\"price_pkr\":\"from Rs. 649\",\"category\":\"Classic Toppings\"},{\"name\":\"Classic Fajita\",\"description\":\"Based on fresh queso sauce topped with fajita chicken, jalapenos, jalapenos onions, bell peppers, tomatoes, mozzarella cheese & ranchero sauce!\",\"size\":null,\"price_pkr\":\"from Rs. 649\",\"category\":\"Classic Toppings\"},{\"name\":\"Cream Cheese\",\"description\":\"Base of creamy cheese topped with mozzarella & tomatoes!\",\"size\":null,\"price_pkr\":\"from Rs. 599\",\"category\":\"Classic Toppings\"},{\"name\":\"Margherita\",\"description\":\"Base of fresh tomato sauce topped with mozzarella, parmesan & fresh basil!\",\"size\":null,\"price_pkr\":\"from Rs. 599\",\"category\":\"Classic Toppings\"},{\"name\":\"The Vegetarian\",\"description\":\"Bread dough topped with some combination of olive oil, oregano, tomato, olives!\",\"size\":null,\"price_pkr\":\"from Rs. 599\",\"category\":\"Classic Toppings\"},{\"name\":\"Beef Pepperoni\",\"description\":\"Base of fresh tomato sauce topped with beef pepperoni mushrooms and mozzarella cheese!\",\"size\":null,\"price_pkr\":\"from Rs. 649\",\"category\":\"Classic Toppings\"},{\"name\":\"Rodeo Deep\",\"description\":\"Base of fresh Marinara sauce topped, Beef pepperoni, Beef tenderloin Capsicums onion, mushroom and with Mozzarella cheese.\",\"size\":null,\"price_pkr\":\"from Rs. 699\",\"category\":\"Premium Toppings\"},{\"name\":\"Beef Tenderloin\",\"description\":\"Based on fresh tomato sauce topped with stir-fried beef tenderloin cuts, jalapenos, mushrooms, black olives, onions, bell peppers & mozzarella\",\"size\":null,\"price_pkr\":\"from Rs. 699\",\"category\":\"Premium Toppings\"},{\"name\":\"Smoked Chicken\",\"description\":\"The base of cream cheese topped with mozzarella, house smoked chicken & sun dried tomatoes!\",\"size\":null,\"price_pkr\":\"from Rs. 699\",\"category\":\"Premium Toppings\"},{\"name\":\"Tandoori Chicken\",\"description\":\"Base of fresh Marinara sauce topped with Tandoori Chicken, Onion, Capsicum, Tomatoes on a bed Mozzarella Cheese and swirled Mint Sauce!\",\"size\":null,\"price_pkr\":\"from Rs. 699\",\"category\":\"Premium Toppings\"},{\"name\":\"Spinach Alfredo\",\"description\":\"Based on spinach alfredo sauce, mozzarella, creamy chicken & mushrooms!\",\"size\":null,\"price_pkr\":\"from Rs. 699\",\"category\":\"Premium Toppings\"},{\"name\":\"Spicy Chicken\",\"description\":\"Based on tomato sauce topped with spicy chicken, jalapenos, ranch sauce, green chilies, spring onions, peresman & mozzarella!\",\"size\":null,\"price_pkr\":\"from Rs. 699\",\"category\":\"Premium Toppings\"},{\"name\":\"Mac & Cheese Pasta\",\"description\":null,\"size\":\"1-2 person serving\",\"price_pkr\":\"Rs. 649\",\"category\":\"Pasta & Lasagne\"},{\"name\":\"Beef Lasagna\",\"description\":null,\"size\":\"1-2 person serving\",\"price_pkr\":\"Rs. 799\",\"category\":\"Pasta & Lasagne\"}],\"deals\":[\"Free delivery for first order\",\"App-only deals: Download the app to unlock more discounts\"]}",
+      "html_hosted_url": null,
+      "markdown_hosted_url": null,
+      "text_hosted_url": null,
+      "json_hosted_url": "https://olostep-storage.s3.us-east-1.amazonaws.com/json_pk5v0k0n83fj.json",
+      "links_on_page": [],
+      "network_calls": null,
+      "screenshot_hosted_url": null,
+      "image_queued": null,
+      "page_metadata": {
+        "status_code": 200
+      },
+      "size_exceeded": false,
+      "file_hosted_url": null
+    },
+    "credits_consumed": 10,
+    "metadata": {},
+    "cost_usd": null
+  }
+}
