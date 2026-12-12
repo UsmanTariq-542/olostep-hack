@@ -207,7 +207,7 @@ class ChangeLog(BaseModel):
 class ActionBrief(BaseModel):
     run_id: int
     generated_at: datetime
-    actions: list[Action] = Field(min_length=3, max_length=5)
+    actions: list[Action] = Field(min_length=1, max_length=5)  # usually 3 to 5; fewer when little is evidence-backed
     unavailable: list[UnavailableCompetitor] = []
     change_log: ChangeLog | None = None  # None on the first run
     prose_available: bool = True  # False when Groq failed: facts table only
