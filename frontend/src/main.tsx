@@ -222,7 +222,9 @@ function Setup({ existing }: { existing?: Business }) {
       }
       if (existing) {
         await api.updateBusiness(existing.id, data)
-        navigate('/')
+        const changed = data.name !== existing.name || data.website !== existing.website
+          || data.foodpanda_url !== existing.foodpanda_url || data.service_area_id !== existing.service_area_id
+        navigate(changed ? `/competitors?business=${existing.id}` : '/') // a different business has different rivals
         return
       }
       const business = await api.createBusiness(data)

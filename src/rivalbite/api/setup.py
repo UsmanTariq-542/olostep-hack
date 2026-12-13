@@ -86,7 +86,8 @@ def update_business(
     """Edit a Business, e.g. add a Foodpanda page after starting with only a website.
 
     Prices that were read from the old menu are dropped when the Foodpanda link changes, so the next Run reads
-    them again from the new one. Prices the Owner typed in are kept.
+    them again from the new one. Prices the Owner typed in are kept. The Competitor Set is also dropped when the
+    Foodpanda link or Service Area changes, because the rivals are found from that restaurant and area.
     """
     current = load_business(conn, owner_id, business_id)
     name, website, foodpanda_url = _checked(body)
@@ -98,6 +99,9 @@ def update_business(
         ).fetchone()
         if foodpanda_url != current.foodpanda_url:
             conn.execute("DELETE FROM basket_prices WHERE business_id = %s AND source <> 'manual'", (business_id,))
+        if foodpanda_url != current.foodpanda_url or body.service_area_id != current.service_area_id:
+            # A different restaurant or area means different rivals: drop the old Competitor Set so it is found again.
+            conn.execute("DELETE FROM competitors WHERE business_id = %s", (business_id,))
     return Business(id=row[0], name=row[1], website=row[2], foodpanda_url=row[3], service_area_id=row[4])
 
 
