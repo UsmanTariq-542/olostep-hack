@@ -80,7 +80,7 @@ function Layout() {
   const { data: businesses } = useData(loadBusinesses)
   const business = businesses?.reduce<Business | undefined>((best, item) => (!best || item.id > best.id ? item : best), undefined)
   return <>
-    <header><div className="header-inner">
+    <header className="site-header"><div className="header-inner">
       <Link className="brand" to="/">
         <span className="brand-mark" aria-hidden="true">R</span>
         <span>RivalBite</span>
@@ -546,9 +546,9 @@ function Brief({ id }: { id: number }) {
           {report.rating != null && <span className="badge">Foodpanda rating · {report.rating}</span>}
           <Source url={report.source_url} />
         </header>
-        <div className="report-columns">
+        <div className={`report-columns${report.opportunities.length ? '' : ' single'}`}>
           <PointList title="Doing better than you" tone="threat" points={report.strengths} empty="No clear strength found in the data we collected." />
-          <PointList title="Your opportunity" tone="opening" points={report.opportunities} empty="No clear weakness found in the data we collected." />
+          {report.opportunities.length > 0 && <PointList title="Your opportunity" tone="opening" points={report.opportunities} empty="" />}
         </div>
       </article>)}
     </section>}
